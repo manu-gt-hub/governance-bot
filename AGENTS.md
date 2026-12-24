@@ -53,6 +53,7 @@ scripts/watch-state.sh    reads and saves the items the watchers have seen, in t
 scripts/publish-report.sh posts a report as PR comment or single issue (both modules)
 docs/security-rules.md    what to review before every commit and deploy
 scripts/security_check.py secrets, personal data, vulnerable dependencies, insecure code (hooks and CI)
+.github/CODEOWNERS        who has to approve every change
 .githooks/                pre-commit (security gate + check.sh), pre-push (security gate), commit-msg (Conventional Commits)
 .github/workflows/        ci, security, evaluate-{compliance,architecture,vulnerabilities} (reusable, @v1), watch-{compliance,architecture}, governance (self-evaluation)
 .github/actions/          composite actions compliance/, architecture/ and vulnerabilities/ used by the reusable workflows

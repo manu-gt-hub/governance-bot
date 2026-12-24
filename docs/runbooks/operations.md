@@ -106,6 +106,13 @@ In **governance-bot**:
 
 - *Settings › Actions › General › Workflow permissions*: "Allow GitHub Actions to create and
   approve pull requests" ticked (corpus PRs).
+- *Settings › Rules › Rulesets*: **Owner approval** (nobody merges into `main` without the approval
+  of the owner in `.github/CODEOWNERS`, and a new push cancels the approval). GitHub does not let
+  anyone approve their own pull request, so administrators may merge theirs without it: *Merge
+  without waiting for requirements to be met*. The exception covers only this rule: the checks of
+  *Protect main* have to be green for everybody.
+- A corpus PR is opened by `github-actions[bot]`, so the owner approves it like any other. An
+  approval from the bot itself does not count, because it is not the code owner.
 - *Settings › Rules › Rulesets*: **Protect main** (changes only through a pull request with its
   checks green, no force-push, no deletion) and **Protect v1** (only the owner moves a version tag).
 - The branch `watch-state` holds what the watchers have already seen. Do not delete it, and do
