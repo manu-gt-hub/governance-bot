@@ -24,7 +24,6 @@ roles:
 
 personal_data:
   processed: false   # analyses code, docs and public sources only, never real personal data
-  household_use: false    # true ONLY if one person uses it for private life at home, never for work, clients or the public
   categories: []          # contact, identification, location, financial, behavioural, employees, minors
   special_categories: []  # health, biometric, genetic, ethnic-origin, political, religious, sex-life, union, criminal
   data_subjects: []       # customers, employees, patients, minors, public
