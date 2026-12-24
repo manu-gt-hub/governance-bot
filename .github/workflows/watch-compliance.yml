@@ -41,6 +41,17 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+      - name: News in official sources (issue if anything new)
+        run: |
+          uv run --no-sync python -m compliance watch --out watch-report --language "${{ vars.DEFAULT_LANGUAGE }}"
+          if [ -s watch-report/watch.md ]; then
+            gh issue create --title "$(cat watch-report/title.txt)" --body-file watch-report/watch.md
+          fi
+
+      - name: Save the watch state (branch watch-state, only when it changed)
+        run: bash scripts/watch-state.sh save compliance
+
+      # Last on purpose: if an official site does not answer, the news above are already out
       - name: Corpus texts (PR if a consolidated law changed)
         run: |
           uv run --no-sync python -m compliance fetch-corpus
@@ -59,13 +70,3 @@ jobs:
               git switch main
             fi
           fi
-
-      - name: News in official sources (issue if anything new)
-        run: |
-          uv run --no-sync python -m compliance watch --out watch-report --language "${{ vars.DEFAULT_LANGUAGE }}"
-          if [ -s watch-report/watch.md ]; then
-            gh issue create --title "$(cat watch-report/title.txt)" --body-file watch-report/watch.md
-          fi
-
-      - name: Save the watch state (branch watch-state, only when it changed)
-        run: bash scripts/watch-state.sh save compliance

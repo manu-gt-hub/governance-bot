@@ -95,6 +95,7 @@ Open the run, find the red step:
 | *Save the watch state* with `push rejected` three times | something else is pushing to the branch `watch-state` | *Re-run failed jobs*. If it repeats, see [recovery.md › Rebuild a watch state](recovery.md#rebuild-a-watch-state) |
 | same step, `protected branch` / `GH013` | a rule covers the branch `watch-state` | leave that branch out of the rule; `main` keeps its protection |
 | *Load the watch state* | GitHub did not answer | *Re-run failed jobs* |
+| *Corpus texts* with `timed out` | the BOE does not answer that GitHub machine; others may reach it | nothing: the news of that run are already published and it retries daily. To try now, *Re-run failed jobs*, which uses another machine |
 | *Corpus texts* with `HTTP Error 4xx/5xx` | an official site is down or moved a URL | wait a day (it retries daily). If it persists, open the URL from `corpus/sources.yml` in a browser and update it |
 | *Corpus texts*, `pull request create failed` | Actions cannot create PRs | tick "Allow GitHub Actions to create and approve pull requests" |
 | `uv sync --locked` | lockfile out of date | `uv lock` locally, PR |
