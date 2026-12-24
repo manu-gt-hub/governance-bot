@@ -44,7 +44,7 @@ runs:
         out="$GITHUB_WORKSPACE/vulnerability-report"
         passed=true
         PYTHONPATH="$HUB/src:$HUB/scripts" uv run --no-sync --project "$HUB" \
-          python -m vulnerabilities evaluate --project "$GITHUB_WORKSPACE" "${base[@]}" \
+          python -P -m vulnerabilities evaluate --project "$GITHUB_WORKSPACE" "${base[@]}" \
           --out "$out" --language "$LANGUAGE_INPUT" || passed=false
         echo "passed=$passed" >> "$GITHUB_OUTPUT"
         cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
