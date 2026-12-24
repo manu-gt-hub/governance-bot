@@ -5,8 +5,8 @@
 | Workflow (`.github/workflows/`) | When | What it produces | Where to look |
 |---|---|---|---|
 | `ci.yml` | every push to `main` and every PR | `scripts/check.sh`: lint, format, rules, catalog, sources, tests | Actions tab, PR checks |
-| `watch-compliance.yml` (**Legal watch**) | daily 05:23 UTC (GitHub may delay it) + manual | issue with new items from BOE / EDPB / AEPD / AESIA; PR `watch/corpus-YYYYMMDD` if a consolidated law text changed; commits `modules/compliance/watch-state.json` to `main` | Issues, Pull requests |
-| `watch-architecture.yml` (**Architecture watch**) | monthly, 1st at 05:41 UTC + manual | one "Monthly radar YYYY-MM" issue if a high-signal item appeared; commits `modules/architecture/watch-state.json` | Issues |
+| `watch-compliance.yml` (**Legal watch**) | daily 05:23 UTC (GitHub may delay it) + manual | issue with new items from BOE / EDPB / AEPD / AESIA; PR `watch/corpus-YYYYMMDD` if a consolidated law text changed; saves the seen items in the branch `watch-state` | Issues, Pull requests |
+| `watch-architecture.yml` (**Architecture watch**) | monthly, 1st at 05:41 UTC + manual | one "Monthly radar YYYY-MM" issue if a high-signal item appeared; saves the seen items in the branch `watch-state` | Issues |
 | `evaluate-compliance.yml` | called by projects (`@v1`) | compliance report in the **project**: PR comment, or one issue updated in place, plus artifact `compliance-report` | the project's PR / Issues / run artifacts |
 | `evaluate-architecture.yml` | called by projects (`@v1`), every PR and weekly | architecture report in the **project**, same channels, artifact `architecture-report` | the project's Issues / run artifacts |
 | `evaluate-vulnerabilities.yml` | called by projects (`@v1`), every PR and weekly | PR comment in the **project** (or one issue updated in place), artifact `vulnerability-report`; the check fails if something must be solved before merging | the project's PR / Issues |
@@ -65,7 +65,7 @@ an activated venv).
 | `python -m radar check-catalog` | no | the catalog is well formed |
 | `python -m compliance check-sources` / `python -m radar check-sources` | no | the `watch.yml` files are well formed |
 | `python -m compliance fetch-corpus` | **yes** | download the law texts again into `modules/compliance/corpus/` |
-| `python -m compliance watch --out /tmp/w` | **yes** | what the Legal watch would report now (updates the state file: do not commit it by hand unless you mean it) |
+| `python -m compliance watch --out /tmp/w` | **yes** | what the Legal watch would report now (first `bash scripts/watch-state.sh load compliance`; without it, everything counts as new source and nothing is listed) |
 | `python -m radar watch --out /tmp/w` | **yes** | same for the Architecture watch |
 | `bash scripts/check.sh` | no | lint, format, rules, catalog, sources and tests |
 
@@ -108,6 +108,9 @@ In **governance-bot**:
   approve pull requests" ticked (corpus PRs).
 - *Settings › Rules › Rulesets*: **Protect main** (changes only through a pull request with its
   checks green, no force-push, no deletion) and **Protect v1** (only the owner moves a version tag).
-- The watchers push their state file to `main`, which *Protect main* rejects. Before enabling
-  them again, either let `github-actions[bot]` bypass that ruleset or keep the state elsewhere;
-  otherwise their last step fails.
+- The branch `watch-state` holds what the watchers have already seen. Do not delete it, and do
+  not protect it with a rule that stops `github-actions[bot]` from pushing.
+- The checks of a corpus PR do not start by themselves, because GitHub does not run workflows for
+  what `github-actions[bot]` opens: close it and open it again, and they run.
+- In a public repository GitHub disables scheduled workflows after 60 days without activity, and
+  sends an email first. If the watchers stop: *Actions › the watcher › Enable workflow*.

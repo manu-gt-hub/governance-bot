@@ -13,6 +13,11 @@ Entry format:
 
 ---
 
+## 2026-12-24 — The watchers no longer write to main
+**Done:** What the watchers have already seen moves from `main` to the branch `watch-state` (`scripts/watch-state.sh`, with tests), so they can run with *Protect main* as it is. Runbooks updated.
+**Verified:** the script against a local bare repository (first run, reload, two watchers at once, unreachable remote); the rest of the checks in CI.
+**Next / open questions:** after the merge, tick "Allow GitHub Actions to create and approve pull requests", enable both watchers and run each once by hand.
+
 ## 2026-12-24 — First version
 **Done:** Three modules (compliance, architecture, vulnerabilities), two watchers, the guide to use it in any repository, by hand or with an AI assistant ([use-in-a-repository.md](use-in-a-repository.md)), with its [templates](../templates/), runbooks and the security gate.
 **Verified:** `bash scripts/check.sh` and the security gate.

@@ -14,7 +14,7 @@ The output is **recommendations to review**, never a verdict on the architecture
 | `schema/profile.v1.json` | JSON Schema of `architecture.yml` (contract with project repos) |
 | `catalog/<area>.yml` | Patterns of one area. Reviewed in a PR; never generated |
 | `watch.yml` | Sources read every month by the watcher (feeds and pages) |
-| `watch-state.json` | Items already seen per source (written by the watcher workflow) |
+| `watch-state.json` | Not in `main`: items already seen per source, kept by the watcher workflow in the branch `watch-state` |
 
 ## A catalog entry
 

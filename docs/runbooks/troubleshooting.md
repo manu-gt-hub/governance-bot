@@ -92,8 +92,9 @@ Open the run, find the red step:
 
 | Red step | Cause | Fix |
 |---|---|---|
-| *Commit the watch state* with `rejected … (fetch first)` / `non-fast-forward` | someone (or the other watcher) pushed to `main` in between, and the rebase conflicted | *Re-run failed jobs*. If it repeats: a conflict in `watch-state.json`; see [recovery.md › Rebuild a watch state](recovery.md#rebuild-a-watch-state) |
-| same step, `protected branch` / `GH013` | a branch rule blocks `github-actions[bot]` | let the bot bypass the rule (operations.md › Required settings) |
+| *Save the watch state* with `push rejected` three times | something else is pushing to the branch `watch-state` | *Re-run failed jobs*. If it repeats, see [recovery.md › Rebuild a watch state](recovery.md#rebuild-a-watch-state) |
+| same step, `protected branch` / `GH013` | a rule covers the branch `watch-state` | leave that branch out of the rule; `main` keeps its protection |
+| *Load the watch state* | GitHub did not answer | *Re-run failed jobs* |
 | *Corpus texts* with `HTTP Error 4xx/5xx` | an official site is down or moved a URL | wait a day (it retries daily). If it persists, open the URL from `corpus/sources.yml` in a browser and update it |
 | *Corpus texts*, `pull request create failed` | Actions cannot create PRs | tick "Allow GitHub Actions to create and approve pull requests" |
 | `uv sync --locked` | lockfile out of date | `uv lock` locally, PR |
@@ -125,9 +126,8 @@ disable only that source by commenting it out in `modules/compliance/watch.yml`.
   last runs are green. To see what the filter is dropping, run the watcher locally on a copy
   of the state (it never touches GitHub):
   ```bash
-  cp modules/architecture/watch-state.json /tmp/state.bak
+  bash scripts/watch-state.sh load architecture   # do not `save` afterwards
   PYTHONPATH=src uv run python -m radar watch --out /tmp/w && cat /tmp/w/watch.md
-  cp /tmp/state.bak modules/architecture/watch-state.json   # do not commit the local state
   ```
   If a source never yields anything, the global `keywords` are too narrow for it: give it its
   own `keywords`.
@@ -151,7 +151,7 @@ make the extraction ignore it in `src/compliance/` and add a test.
 
 ### A watcher opened the same items twice
 
-The state commit failed on a previous run, so those items were "new" again. Check the red run
+Saving the state failed on a previous run, so those items were "new" again. Check the red run
 above it and fix the cause; the duplicates are harmless: close the older issue.
 
 ### Pre-commit hook blocks my commit
