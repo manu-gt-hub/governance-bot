@@ -106,6 +106,8 @@ In **governance-bot**:
 
 - *Settings › Actions › General › Workflow permissions*: "Allow GitHub Actions to create and
   approve pull requests" ticked (corpus PRs).
-- `github-actions[bot]` must be able to push to `main` (watch state files). If you add a
-  branch protection rule or ruleset on `main`, allow it to bypass, or the watchers fail at
-  the last step.
+- *Settings › Rules › Rulesets*: **Protect main** (changes only through a pull request with its
+  checks green, no force-push, no deletion) and **Protect v1** (only the owner moves a version tag).
+- The watchers push their state file to `main`, which *Protect main* rejects. Before enabling
+  them again, either let `github-actions[bot]` bypass that ruleset or keep the state elsewhere;
+  otherwise their last step fails.
