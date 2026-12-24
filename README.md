@@ -83,6 +83,17 @@ bash scripts/check.sh    # lint, format, rules, catalog, sources, tests
 
 Rules for agents: [AGENTS.md](AGENTS.md). Context and decisions: [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md).
 
+## Disclaimer
+
+- **Not legal advice.** The reports help to find risks. They are not a certificate, and a green
+  check does not mean that a project is legal or secure. For decisions that matter, ask a lawyer
+  or a security professional.
+- **Intended use.** It is meant for reviewing your own projects, or those you have permission to
+  review. Do not use it to look for flaws to attack others, or to present a report as proof of
+  compliance.
+- **No warranty.** It is provided as is, under the [MIT license](LICENSE). Whoever uses it is
+  responsible for how they use it and for what they decide with its reports.
+
 ## License
 
 [MIT](LICENSE)
