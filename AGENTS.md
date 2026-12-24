@@ -1,5 +1,7 @@
 # AGENTS.md
 
+**Here to connect another repository to the bot?** These rules are not for you: follow [docs/use-in-a-repository.md](docs/use-in-a-repository.md).
+
 Rules for any AI agent (Claude Code, Cursor, Copilot, Codex…) working in this repository. Read it fully before acting.
 
 ## Before anything
