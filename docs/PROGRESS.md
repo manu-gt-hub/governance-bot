@@ -13,6 +13,11 @@ Entry format:
 
 ---
 
+## 2026-12-24 — Nobody merges without the owner
+**Done:** `.github/CODEOWNERS` and the ruleset *Owner approval*, next to *Protect main*, which does not change.
+**Verified:** both rulesets are active on `main` and none covers `watch-state`, where the watchers push.
+**Next / open questions:** check it on the first corpus PR.
+
 ## 2026-12-24 — The watchers no longer write to main
 **Done:** What the watchers have already seen moves from `main` to the branch `watch-state` (`scripts/watch-state.sh`, with tests), so they can run with *Protect main* as it is. Runbooks updated.
 **Verified:** the script against a local bare repository (first run, reload, two watchers at once, unreachable remote); the rest of the checks in CI.
