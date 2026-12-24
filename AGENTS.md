@@ -41,14 +41,15 @@ docs/architecture/        architecture as Markdown + Mermaid (source of truth); 
 templates/                what a project copies: workflow and profiles
 compliance.yml            this repo's compliance profile (also the canonical example)
 architecture.yml          this repo's architecture profile (also the canonical example)
-modules/compliance/       corpus/ (generated law texts), checklists/, schema/, watch.yml, watch-state.json
-modules/architecture/     catalog/ (patterns per area), schema/, watch.yml, watch-state.json, README.md
+modules/compliance/       corpus/ (generated law texts), checklists/, schema/, watch.yml
+modules/architecture/     catalog/ (patterns per area), schema/, watch.yml, README.md
 src/common/               profile, conditions, evidence, feeds (watchers), lang
 src/compliance/           legal evaluator, corpus fetcher, legal watcher (python -m compliance)
 src/vulnerabilities/      published vulnerabilities (packages, languages, images, actions), on every PR (python -m vulnerabilities)
 src/radar/                architecture evaluator, catalog, watcher (python -m radar)
 tests/                    pytest suite (common_tests, compliance_tests, radar_tests, vulnerabilities_tests)
 scripts/check.sh          lint / format / rules / catalog / sources / tests (pre-commit and CI)
+scripts/watch-state.sh    reads and saves the items the watchers have seen, in the branch watch-state
 scripts/publish-report.sh posts a report as PR comment or single issue (both modules)
 docs/security-rules.md    what to review before every commit and deploy
 scripts/security_check.py secrets, personal data, vulnerable dependencies, insecure code (hooks and CI)

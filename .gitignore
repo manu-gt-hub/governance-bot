@@ -32,4 +32,6 @@ __pycache__/
 compliance-report/
 architecture-report/
 watch-report/
+# State of the watchers: lives in the branch watch-state (scripts/watch-state.sh)
+modules/*/watch-state.json
 .ruff_cache/

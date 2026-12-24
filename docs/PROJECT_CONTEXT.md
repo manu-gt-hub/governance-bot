@@ -32,8 +32,8 @@ Versioning: rule, corpus and catalog updates move the `v1` tag; a breaking chang
 ## Design
 
 ```
-modules/compliance/    corpus/ (law texts, generated), checklists/, schema/, watch.yml, watch-state.json
-modules/architecture/  catalog/ (patterns per area), schema/, watch.yml, watch-state.json
+modules/compliance/    corpus/ (law texts, generated), checklists/, schema/, watch.yml
+modules/architecture/  catalog/ (patterns per area), schema/, watch.yml
 src/common/            profile loading, conditions (three-valued), evidence search, feeds, languages
 src/compliance/        legal evaluator, corpus fetcher, legal watcher   (python -m compliance ...)
 src/vulnerabilities/   vulnerability review of a PR   (python -m vulnerabilities ...)
@@ -44,7 +44,7 @@ scripts/publish-report.sh   posts a report as PR comment or single issue (both m
 - **Shared core:** both modules read a YAML profile validated by JSON Schema, evaluate conditions with three-valued logic and look for evidence by path globs and regex over the project's `include`/`exclude` files. Profile files are never counted as evidence.
 - **Compliance evaluator:** see the checklists format in `modules/compliance/checklists/core.yml`.
 - **Architecture evaluator:** areas listed in `architecture.yml` → patterns whose `applies_if` holds → evidence of use. Statuses: review, consider, explore, unknown, in-use, avoided, not-applicable. Catalog format: [modules/architecture/README.md](../modules/architecture/README.md).
-- **Watchers (`src/common/feeds.py`):** RSS/Atom feeds, links of web pages (for sites without feeds: AEPD, AESIA, Anthropic, OWASP GenAI) and the BOE open data summary API. A new source is seeded silently on its first run; failing sources are listed in the issue; the state file is committed only when it changes. Legal watcher filters by keywords; architecture watcher reports every item of curated sources.
+- **Watchers (`src/common/feeds.py`):** RSS/Atom feeds, links of web pages (for sites without feeds: AEPD, AESIA, Anthropic, OWASP GenAI) and the BOE open data summary API. A new source is seeded silently on its first run; failing sources are listed in the issue; the state is saved in the branch `watch-state`, only when it changes. Legal watcher filters by keywords; architecture watcher reports every item of curated sources.
 - **Corpus updates:** `fetch-corpus` (BOE consolidated legislation API, EU Publications Office) runs in the daily legal watch; a changed text becomes a PR. Never auto-merged.
 
 ## Operating flow
@@ -68,7 +68,7 @@ Expected owner load: a few legal items per month, one architecture issue per mon
 - **Access control:** anyone can read and call it; only the owner writes.
 - **Cost limits:** free GitHub Actions minutes; watchers are small daily/monthly jobs.
 - **Compliance:** see [compliance.yml](../compliance.yml). The only data that leaves a project are names and versions, to OSV.dev.
-- **Other:** reports in English by default, by decision of the owner (`DEFAULT_LANGUAGE`); code, keys and metadata in English; corpus texts in Spanish (official). Actions `schedule` is not punctual; repository setting "Allow GitHub Actions to create and approve pull requests" is needed for the corpus PR; the watchers push their state file to `main`, so branch protection must allow `github-actions[bot]` (or the state commit fails, the rest of the run still works).
+- **Other:** reports in English by default, by decision of the owner (`DEFAULT_LANGUAGE`); code, keys and metadata in English; corpus texts in Spanish (official). Actions `schedule` is not punctual; repository setting "Allow GitHub Actions to create and approve pull requests" is needed for the corpus PR; the watchers keep their state in the branch `watch-state`, never in `main`, so its protection needs no exception.
 
 ## Decisions
 
@@ -81,6 +81,7 @@ Expected owner load: a few legal items per month, one architecture issue per mon
 | 2026-12-24 | Architecture evaluation also on pull requests, never blocking | The owner wants to see it while deciding, not a week later. It is one comment, updated in place (replaces the 2026-12-13 decision of leaving it out of pull requests) |
 | 2026-12-13 | Watchers seed new sources silently and report failing sources in the issue | Adding a source never floods an issue; broken feeds are visible |
 | 2026-12-13 | Architecture watch monthly and high-signal: 10 low-volume sources, decision keywords, exclusion keywords (events, hiring, recaps) | The owner wants only decisions with impact; a weekly unfiltered digest was noise. An LLM relevance step is the next improvement |
+| 2026-12-24 | The watchers save what they have seen in the branch `watch-state`, with only two JSON files, and not in `main` | `main` changes only through a pull request with its checks green. An exception for `github-actions[bot]` would open that door to every workflow. |
 | 2026-12-24 | Module `vulnerabilities` reads its sources live on every PR (no watcher, no stored copy) and blocks only what the PR brings, what is being exploited and malicious packages | A stored copy would be stale; blocking old flaws on every PR would teach the owner to ignore it. |
 | 2026-12-24 | OSV.dev + CISA KEV as the only vulnerability sources | OSV already gathers GitHub advisories, PyPA, npm and malicious packages, each linking to its disclosure; KEV says what is really being exploited. Cost: package names and versions go to OSV.dev |
 | 2026-12-24 | Moving image tags (`php:8.4`) are asked for as their newest release: pending flaws are one row and do not block, exploited ones do, and a flaw exploited in the last 90 days that the tag already fixes asks to rebuild the image | Most Dockerfiles use moving tags; treating them as `8.4.0` would list dozens of flaws already fixed. |

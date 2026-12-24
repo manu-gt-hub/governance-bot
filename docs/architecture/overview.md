@@ -16,7 +16,7 @@ flowchart LR
   subgraph hub[governance-bot]
     wc[watch-compliance · daily]
     wa[watch-architecture · monthly]
-    state[(modules/*/watch-state.json)]
+    state[(branch watch-state)]
     corpus[(modules/compliance/corpus + checklists)]
     catalog[(modules/architecture/catalog)]
     tag{{tag v1}}
@@ -31,8 +31,8 @@ flowchart LR
   eu --> wc
   dpa --> wc
   blogs --> wa
-  wc -- seen items, pushed to main --> state
-  wa -- seen items, pushed to main --> state
+  wc -- seen items --> state
+  wa -- seen items --> state
   wc -- issue / corpus PR --> owner
   wa -- monthly radar issue --> owner
   owner -- reviewed PR --> corpus
@@ -70,9 +70,9 @@ flowchart LR
 2. **An organisation may restrict external actions.** Then its projects cannot call the bot until
    an administrator allows it.
 3. **Every module is opt-in per project.** A project keeps in its workflow only the jobs it wants.
-4. **Watchers write to `main`.** Each run commits its `watch-state.json` (items already seen)
-   straight to `main`, rebasing first. A branch rule that blocks `github-actions[bot]` makes
-   the last step fail. A new source is only seeded on its first run.
+4. **Watchers never write to `main`.** Each run saves the items already seen in the branch
+   `watch-state`, which holds only `compliance.json` and `architecture.json`. Deleting that
+   branch makes the next run start from zero. A new source is only seeded on its first run.
 
 Data that leaves: only names and versions of packages, public images and actions, sent to OSV.dev by the vulnerabilities
 module. Watchers only read public pages; evaluators run on the CI runner of the calling

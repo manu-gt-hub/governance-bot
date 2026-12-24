@@ -66,7 +66,8 @@ catalog, sources, lint and tests (also in CI).
 | `governance.yml` | This repo evaluated by itself, with the same file any project uses |
 
 Setup: Settings › Actions › General › "Allow GitHub Actions to create and approve pull
-requests" (corpus PRs), and let `github-actions[bot]` push the watchers' state files to `main`.
+requests" (corpus PRs). The watchers keep what they have already seen in the branch
+`watch-state`, so `main` can stay protected.
 
 ## When something fails
 

@@ -17,20 +17,22 @@ Projects use the old rules from their next run; re-run the important ones by han
 
 ## Rebuild a watch state
 
-`modules/compliance/watch-state.json` or `modules/architecture/watch-state.json` is corrupt, has
-a merge conflict, or you want to restart.
+`compliance.json` or `architecture.json`, in the branch `watch-state`, is corrupt, or you want to
+restart.
 
 Option A, restore the last good version:
 
 ```bash
-git log --oneline -- modules/architecture/watch-state.json
-git checkout <sha> -- modules/architecture/watch-state.json
+git fetch origin watch-state && git log --oneline FETCH_HEAD -- architecture.json
+git show <sha>:architecture.json > modules/architecture/watch-state.json
+bash scripts/watch-state.sh save architecture
 ```
 
-Option B, start from scratch: delete the file (or replace its content with `{}`). The next run **seeds** every
-source again: no issue that run, so nothing old floods you.
+Option B, start from scratch: `echo '{}' > modules/architecture/watch-state.json` and save it with
+the same script. The next run **seeds** every source again: no issue that run, so nothing old
+floods you.
 
-Commit in a branch and PR, or (only for state files) push to `main` the way the bot does.
+The script pushes one commit to `watch-state`. Nothing goes through `main`.
 
 ## Run everything locally
 
@@ -47,12 +49,14 @@ Read `report.md` in each output folder (both folders are git-ignored in projects
 template). Watchers need the internet but not GitHub:
 
 ```bash
+for m in compliance architecture; do bash scripts/watch-state.sh load $m; done   # needs GitHub
 PYTHONPATH=src uv run python -m compliance watch --out /tmp/legal && cat /tmp/legal/watch.md
 PYTHONPATH=src uv run python -m radar watch --out /tmp/radar && cat /tmp/radar/watch.md
 ```
 
-They update the state files locally: commit them in a PR if you want GitHub to skip what you
-have already seen, or restore them with `git checkout -- modules/*/watch-state.json`.
+They update `modules/*/watch-state.json`, which git ignores. If you want GitHub to skip what you
+have already seen, save it: `bash scripts/watch-state.sh save compliance` (or `architecture`).
+Without the `load`, the first run only seeds.
 
 No uv and no internet: a venv with `jsonschema`, `pyyaml` and `python-pptx` installed from a
 local wheel cache is enough for `validate` and `evaluate` (see operations.md › Local setup).
