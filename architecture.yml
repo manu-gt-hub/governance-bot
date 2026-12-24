@@ -2,7 +2,7 @@
 #
 # FACTS about how the project is built, not recommendations. The pattern catalog lives in
 # manu-gt-hub/governance-bot (module architecture) and is updated there; the project is
-# re-evaluated against it every month. Edit this file when the PROJECT changes (new
+# re-evaluated against it on every PR and weekly. Edit this file when the PROJECT changes (new
 # component, AI feature, deployment target...), in the same PR.
 #
 # Use true | false | unknown for yes/no fields. "unknown" is honest and gets flagged in the

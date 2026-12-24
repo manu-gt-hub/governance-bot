@@ -57,6 +57,13 @@ STRINGS: dict[str, dict[str, str]] = {
         "high": "alta",
         "medium": "media",
         "low": "baja",
+        "reason.household": "uso doméstico",
+        "household": (
+            "ℹ️ **Uso doméstico declarado:** {n} puntos de protección de datos no aplican "
+            "({ref}, apartado 2.c). Deja de valer si lo usa otra persona fuera de casa, un "
+            "cliente o una empresa, o si se publica: entonces hay que poner "
+            "`household_use: false`. Las demás normas y la seguridad se siguen revisando."
+        ),
         "reason.unknown": "No se sabe si aplica: el perfil no lo dice ({fields}).",
         "reason.lawyer_with_docs": (
             "Requiere valoración de un abogado. Hay documentación relacionada."
@@ -120,6 +127,13 @@ STRINGS: dict[str, dict[str, str]] = {
         "high": "high",
         "medium": "medium",
         "low": "low",
+        "reason.household": "household use",
+        "household": (
+            "ℹ️ **Household use declared:** {n} data protection items do not apply "
+            "({ref}, paragraph 2.c). It stops being true if someone outside the household, a "
+            "client or a company uses it, or if it is published: set `household_use: false` "
+            "then. The other laws and security are still reviewed."
+        ),
         "reason.unknown": "Unknown whether it applies: the profile does not say ({fields}).",
         "reason.lawyer_with_docs": "Needs a lawyer's assessment. Related documentation exists.",
         "reason.lawyer_without_docs": "Needs a lawyer's assessment. No documentation was found.",

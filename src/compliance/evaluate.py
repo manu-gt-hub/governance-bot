@@ -20,7 +20,7 @@ from common.conditions import fields_in
 from common.evidence import ProjectFiles, collect, find_evidence
 from compliance.checklists import Checklist, Item, load_checklists
 from compliance.corpus import Law, load_corpus
-from compliance.profile import Profile, load_profile
+from compliance.profile import Profile, household_use, load_profile
 
 STATUSES = ("risk", "needs-lawyer", "missing-evidence", "ok", "not-applicable")
 
@@ -129,6 +129,8 @@ def _finding(item: Item, profile: Profile, files: ProjectFiles) -> Finding:
     applies = evaluate_condition(item.applies_if, profile)
     if applies is False:
         return Finding(item, "not-applicable", False, [], "")
+    if item.household_exempt and household_use(profile):
+        return Finding(item, "not-applicable", False, [], "reason.household")
     evidence = find_evidence(files, item.paths, item.patterns)
     if applies is None:
         unknown = [f for f in fields_in(item.applies_if) if profile.get(f) in (None, "unknown")]

@@ -14,17 +14,21 @@ Reviews a repository from GitHub Actions, on every pull request, in three indepe
   packages) and CISA KEV (exploited in real attacks). It **fails** if the PR brings one in, or
   if one is being exploited or is a malicious package.
 
+## Use it in your repository
+
+**[docs/use-in-a-repository.md](docs/use-in-a-repository.md)** has every step, for a person or for
+an AI assistant. Give yours this link and ask it to connect your repository. In short, the
+repository needs a workflow and two profiles, all in [templates/](templates/), and they already
+come in [new-repo-template](https://github.com/manu-gt-hub/new-repo-template). No server, no LLM
+and no API key.
+
+## How it stays current
+
 Both knowledge bases are kept current by **watchers** that open issues in this repository:
 official legal sources daily (BOE, EDPB, AEPD, AESIA; plus a PR when a corpus law's
 consolidated text changes) and, monthly, architecture news that may change a decision. A human reviews every change to
 rules and catalog. Only the vulnerabilities module sends anything out: package names and
 versions, to OSV.dev.
-
-## Use it in your repository
-
-Step by step: **[docs/use-in-a-repository.md](docs/use-in-a-repository.md)**. In short, copy
-[templates/governance.yml](templates/governance.yml) to `.github/workflows/` and fill in the
-profiles in [templates/](templates/). No server, no LLM and no API key.
 
 ## Run it locally
 
@@ -78,6 +82,17 @@ bash scripts/check.sh    # lint, format, rules, catalog, sources, tests
 ```
 
 Rules for agents: [AGENTS.md](AGENTS.md). Context and decisions: [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md).
+
+## Disclaimer
+
+- **Not legal advice.** The reports help to find risks. They are not a certificate, and a green
+  check does not mean that a project is legal or secure. For decisions that matter, ask a lawyer
+  or a security professional.
+- **Intended use.** It is meant for reviewing your own projects, or those you have permission to
+  review. Do not use it to look for flaws to attack others, or to present a report as proof of
+  compliance.
+- **No warranty.** It is provided as is, under the [MIT license](LICENSE). Whoever uses it is
+  responsible for how they use it and for what they decide with its reports.
 
 ## License
 

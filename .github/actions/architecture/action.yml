@@ -50,7 +50,7 @@ runs:
         PYTHONIOENCODING: utf-8
       run: |
         set +e
-        PYTHONPATH="$HUB/src" uv run --no-sync --project "$HUB" python -m radar evaluate \
+        PYTHONPATH="$HUB/src" uv run --no-sync --project "$HUB" python -P -m radar evaluate \
           --project "$GITHUB_WORKSPACE" --profile "$PROFILE" --out "$GITHUB_WORKSPACE/$OUT" \
           --language "$LANGUAGE_INPUT"
         code=$?

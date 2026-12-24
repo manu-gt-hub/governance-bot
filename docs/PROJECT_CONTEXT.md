@@ -52,7 +52,7 @@ scripts/publish-report.sh   posts a report as PR comment or single issue (both m
 1. **Daily (legal watch):** corpus texts re-downloaded → PR if changed; BOE/EDPB/AEPD/AESIA news → one issue if anything new. Owner reviews; checklists change only through a reviewed PR.
 2. **Monthly (architecture watch):** curated sources, filtered by decision keywords and exclusions → one "Monthly radar" issue only if something passes. Owner reads and, for patterns worth following, adds catalog entries in a PR.
 3. **On merge to `main`:** move the `v1` tag (manual for now). Projects get it on their next run.
-4. **In each project:** compliance on every PR + weekly; architecture weekly + on demand. Reports only in that project.
+4. **In each project:** compliance on every PR + weekly; architecture too, as a comment that never blocks. Reports only in that project.
 
 Expected owner load: a few legal items per month, one architecture issue per month.
 
@@ -77,7 +77,8 @@ Expected owner load: a few legal items per month, one architecture issue per mon
 | 2026-12-13 | Architecture v1 deterministic, no LLM: curated catalog + watcher issue | Free, reproducible, reviewable |
 | 2026-12-13 | Catalog rings adopt / trial / assess / hold, each entry with "when not" and primary sources | Avoids hype: every pattern states its cost and where it comes from |
 | 2026-12-13 | Catalog does not rank AI vendors; area `models` records how to choose (own evals, task-specific benchmarks) | Rankings change monthly and would make the catalog stale |
-| 2026-12-13 | Architecture evaluation not on pull requests | It is for reflection, not a gate; avoids noise on every PR |
+| 2026-12-24 | Optional field `personal_data.household_use` (default no) | The GDPR leaves purely personal use out (art. 2.2.c), and reds that do not apply teach people to ignore the report. It turns off only the items that rest on data protection law, never security or other laws, and it is ignored if the profile contradicts it |
+| 2026-12-24 | Architecture evaluation also on pull requests, never blocking | The owner wants to see it while deciding, not a week later. It is one comment, updated in place (replaces the 2026-12-13 decision of leaving it out of pull requests) |
 | 2026-12-13 | Watchers seed new sources silently and report failing sources in the issue | Adding a source never floods an issue; broken feeds are visible |
 | 2026-12-13 | Architecture watch monthly and high-signal: 10 low-volume sources, decision keywords, exclusion keywords (events, hiring, recaps) | The owner wants only decisions with impact; a weekly unfiltered digest was noise. An LLM relevance step is the next improvement |
 | 2026-12-24 | Module `vulnerabilities` reads its sources live on every PR (no watcher, no stored copy) and blocks only what the PR brings, what is being exploited and malicious packages | A stored copy would be stale; blocking old flaws on every PR would teach the owner to ignore it. |

@@ -147,3 +147,46 @@ def test_english_by_default_and_unknown_language_is_reported(project):
     md = to_markdown(result, "klingon")
     assert "# Regulatory compliance report" in md
     assert 'language "klingon" not recognised' in md
+
+
+HOME = {
+    "personal_data.household_use": True,
+    "personal_data.data_subjects": ["public"],
+    "personal_data.special_categories": ["health"],
+    "roles.processors": ["a-model-provider"],
+    "hosting.transfers_outside_eea": True,
+}
+
+
+def test_household_use_turns_off_data_protection_law_but_not_security(project):
+    root = project(profile_dict(**HOME))
+    result = run(root, root / "compliance.yml")
+    applicable = {i for i, status in statuses(result).items() if status != "not-applicable"}
+    assert applicable == {"core.security"}
+    report = to_markdown(result, "english")
+    assert "Household use declared:** 10 data protection items" in report
+    assert "gdpr.md#art-2)" in report
+
+
+def test_household_use_does_not_turn_off_other_laws(project):
+    root = project(profile_dict(**HOME, **{"product.uses_cookies_or_trackers": True}))
+    assert statuses(run(root, root / "compliance.yml"))["core.cookies"] != "not-applicable"
+
+
+def test_household_use_is_off_unless_declared(project):
+    declared = HOME | {"personal_data.household_use": "unknown"}
+    missing = {k: v for k, v in HOME.items() if k != "personal_data.household_use"}
+    for changes in (declared, missing):
+        root = project(profile_dict(**changes))
+        assert statuses(run(root, root / "compliance.yml"))["core.lawful-basis"] == "risk"
+
+
+def test_household_use_is_ignored_when_the_profile_contradicts_it(project):
+    for change in (
+        {"product.public_website_or_app": True},
+        {"personal_data.data_subjects": ["customers"]},
+    ):
+        root = project(profile_dict(**(HOME | change)))
+        result = run(root, root / "compliance.yml")
+        assert statuses(result)["core.lawful-basis"] == "risk"
+        assert "household_use is ignored" in to_markdown(result, "english")

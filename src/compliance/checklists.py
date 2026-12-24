@@ -15,6 +15,7 @@ from compliance.profile import Profile
 
 CHECKLISTS_DIR = MODULE_DIR / "checklists"
 SEVERITIES = {"high", "medium", "low"}
+DATA_PROTECTION = {"gdpr", "lopdgdd"}  # the laws that leave household use out
 LANGUAGES = ("es", "en")  # every text of a checklist exists in each of them
 
 
@@ -36,6 +37,7 @@ class Item:
     severity: str
     escalate_to_lawyer: bool
     advice: dict[str, str]
+    household_exempt: bool = False
 
     def text(self, name: str, lang: str) -> str:
         texts = getattr(self, name)
@@ -63,6 +65,7 @@ def _item(module: str, raw: dict) -> Item:
         severity=raw["severity"],
         escalate_to_lawyer=bool(raw.get("escalate_to_lawyer", False)),
         advice=raw.get("advice") or {},
+        household_exempt=bool(raw.get("household_exempt", False)),
     )
 
 
@@ -100,6 +103,8 @@ def validate_rules(checklists: list[Checklist], corpus: dict[str, Law] | None = 
                 problems.append(f"{where}: severity must be one of {sorted(SEVERITIES)}")
             if not item.legal_refs:
                 problems.append(f"{where}: no legal_refs")
+            if item.household_exempt and not {r.law for r in item.legal_refs} <= DATA_PROTECTION:
+                problems.append(f"{where}: household_exempt is only for data protection law")
             for ref in item.legal_refs:
                 error = citation_error(ref.law, ref.article, corpus)
                 if error:

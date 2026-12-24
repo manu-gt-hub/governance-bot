@@ -16,7 +16,6 @@ jobs:
     uses: manu-gt-hub/governance-bot/.github/workflows/evaluate-compliance.yml@v1
     with: { profile: compliance.yml, language: english }
   architecture:
-    if: github.event_name != 'pull_request' # to reflect on, not a gate
     uses: manu-gt-hub/governance-bot/.github/workflows/evaluate-architecture.yml@v1
     with: { profile: architecture.yml, language: english }
   vulnerabilities:

@@ -65,7 +65,7 @@ flowchart LR
 
 1. **Merging is not releasing.** Projects call `…@v1`. A merged rule or pattern reaches them
    only after the `v1` tag is moved to the new `main`, and then on their next run: every PR
-   and weekly (compliance), weekly (architecture), or *Run workflow* by hand. Nothing pushes
+   and weekly, or *Run workflow* by hand. Nothing pushes
    the change to projects. Moving `v1` back is the universal undo.
 2. **An organisation may restrict external actions.** Then its projects cannot call the bot until
    an administrator allows it.
