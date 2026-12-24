@@ -93,11 +93,15 @@ deployment files, and fill in:
 3. What real personal data will it handle, and whose? Any about health, biometrics, religion,
    ideology, sex life, union membership or crimes? Is it a large volume? Does it decide things
    about people automatically? (`personal_data`)
-4. Where will it be hosted, and which companies receive data (cloud, AI models, email)? Does any
+4. Is it only for one person's private life at home, with nobody else, no client and no company
+   using it? (`personal_data.household_use`) Only a clear yes makes it `true`: the GDPR does not
+   cover that use (art. 2.2.c), so its items stop applying. Otherwise leave
+   `false`.
+5. Where will it be hosted, and which companies receive data (cloud, AI models, email)? Does any
    data leave the European Economic Area? (`hosting`, `roles.processors`)
-5. Can its data be sent to external AI services, or must it stay in-house?
+6. Can its data be sent to external AI services, or must it stay in-house?
    (`ai.data_must_stay_local`)
-6. Will the software be sold as a product? Is the company an essential or important entity under
+7. Will the software be sold as a product? Is the company an essential or important entity under
    NIS2? (`product`)
 
 Say what the code suggests in each question, so the person only has to confirm. If they do not
@@ -126,6 +130,16 @@ uv run --project ../governance-bot python -m radar validate architecture.yml
 ```
 
 Both must end with `profile is valid`, with no `unfilled:` line.
+
+To see the whole reports before pushing, `git add` your files first: the vulnerabilities module
+only reads what git tracks.
+
+```bash
+export PYTHONPATH=../governance-bot/src:../governance-bot/scripts
+for module in compliance radar vulnerabilities; do
+  uv run --project ../governance-bot python -m $module evaluate --project . --out /tmp/$module
+done
+```
 
 **6. Open a pull request.** In a minute or two each module writes one comment, updated on every
 push. Runs without a pull request update one issue per module. The full report is also in the

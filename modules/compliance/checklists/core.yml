@@ -12,6 +12,9 @@
 #                       (case-insensitive regular expressions)
 #   severity            high | medium | low
 #   escalate_to_lawyer  true: the report always sends the item to a lawyer, with what was found
+#   household_exempt    true: does not apply when personal_data.household_use is true (GDPR
+#                       art. 2.2.c). Only for items that rest on data protection law alone.
+#                       core.security does not have it: securing the data is always worth it
 #   advice              what to do when no evidence is found, per language
 
 module: core
@@ -30,6 +33,7 @@ items:
       patterns: ['base (jur[ií]dica|legal|de legitimaci[oó]n)', 'lawful basis', 'legal basis']
     severity: high
     escalate_to_lawyer: false
+    household_exempt: true
     advice:
       es: "Documentar, para cada tratamiento, su finalidad y su base jurídica (art. 6.1 RGPD)."
       en: "Document the purpose and the lawful basis of each processing (GDPR art. 6.1)."
@@ -52,6 +56,7 @@ items:
         - 'cl[aá]usula informativa'
     severity: high
     escalate_to_lawyer: false
+    household_exempt: true
     advice:
       es: "Redactar la información de los arts. 13 y 14 RGPD (por capas, art. 11 LOPDGDD) y mostrarla donde se recogen los datos."
       en: "Write the information of GDPR arts. 13 and 14 (in layers, LOPDGDD art. 11) and show it where data is collected."
@@ -73,6 +78,7 @@ items:
         - 'delete (the )?(client|user|customer) and all'
     severity: medium
     escalate_to_lawyer: false
+    household_exempt: true
     advice:
       es: "Fijar cuánto tiempo se guarda cada dato y cómo se borra; documentarlo."
       en: "Set how long each piece of data is kept and how it is deleted; document it."
@@ -92,6 +98,7 @@ items:
         - '\bROPA\b'
     severity: medium
     escalate_to_lawyer: false
+    household_exempt: true
     advice:
       es: "Mantener el registro del art. 30 RGPD (responsable del tratamiento o encargado, según el caso)."
       en: "Keep the record of GDPR art. 30 (as controller or processor, as the case may be)."
@@ -114,6 +121,7 @@ items:
         - '\bDPA\b'
     severity: high
     escalate_to_lawyer: false
+    household_exempt: true
     advice:
       es: "Firmar con cada encargado un contrato con el contenido del art. 28.3 RGPD."
       en: "Sign with each processor an agreement with the content of GDPR art. 28.3."
@@ -157,6 +165,7 @@ items:
         - 'no personal data in (the )?logs'
     severity: medium
     escalate_to_lawyer: false
+    household_exempt: true
     advice:
       es: "Documentar qué datos son estrictamente necesarios y cómo se protegen por defecto."
       en: "Document which data is strictly necessary and how it is protected by default."
@@ -177,6 +186,7 @@ items:
         - '72 (horas|hours)'
     severity: medium
     escalate_to_lawyer: false
+    household_exempt: true
     advice:
       es: "Definir cómo se detecta, registra y notifica una brecha a la autoridad en 72 horas."
       en: "Define how a breach is detected, recorded and notified to the authority within 72 hours."
@@ -195,6 +205,7 @@ items:
         - 'special categor'
     severity: high
     escalate_to_lawyer: true
+    household_exempt: true
     advice:
       es: "Identificar con un abogado la excepción del art. 9.2 aplicable y documentarla."
       en: "Identify with a lawyer the applicable exception of art. 9.2 and document it."
@@ -218,6 +229,7 @@ items:
         - 'impact assessment'
     severity: high
     escalate_to_lawyer: true
+    household_exempt: true
     advice:
       es: "Confirmar si la EIPD es obligatoria (art. 35.1 y 35.3 RGPD) y, si lo es, hacerla antes de tratar los datos."
       en: "Confirm whether a DPIA is mandatory (GDPR arts. 35.1 and 35.3) and, if so, carry it out before processing the data."
@@ -242,6 +254,7 @@ items:
         - '\bDPO\b|\bDPD\b'
     severity: medium
     escalate_to_lawyer: true
+    household_exempt: true
     advice:
       es: "Comprobar si el responsable está en el art. 37.1 RGPD o en la lista del art. 34.1 LOPDGDD."
       en: "Check whether the controller falls under GDPR art. 37.1 or the list of LOPDGDD art. 34.1."
@@ -265,6 +278,7 @@ items:
         - 'Data Privacy Framework'
     severity: high
     escalate_to_lawyer: true
+    household_exempt: true
     advice:
       es: "Identificar cada transferencia y su base (art. 45 o 46 RGPD)."
       en: "Identify each transfer and its basis (GDPR art. 45 or 46)."

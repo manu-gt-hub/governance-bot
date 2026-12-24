@@ -79,6 +79,10 @@ def to_markdown(ev: Evaluation, language: str | None = None) -> str:
     out += [f"| {t(lang, s)} | {ev.count(s)} |" for s in STATUSES]
     out.append("")
 
+    household = sum(f.reason == "reason.household" for f in ev.findings)
+    if household:
+        out += [t(lang, "household", n=household, ref=_ref_link(ev, lang, "gdpr", "2")), ""]
+
     if p.unfilled or p.unknown or p.warnings or not recognised:
         out += [t(lang, "incomplete"), ""]
         if p.unfilled:
@@ -114,7 +118,9 @@ def to_markdown(ev: Evaluation, language: str | None = None) -> str:
     skipped = [f for f in ev.findings if f.status == "not-applicable"]
     if skipped:
         out += [f"<details><summary>{t(lang, 'not_applicable', n=len(skipped))}</summary>", ""]
-        out += [f"- `{f.item.id}`: {f.item.text('question', lang)}" for f in skipped]
+        for f in skipped:
+            why = f" ({reason_text(f, lang)})" if f.reason else ""
+            out.append(f"- `{f.item.id}`: {f.item.text('question', lang)}{why}")
         out += ["", "</details>", ""]
     return "\n".join(out)
 

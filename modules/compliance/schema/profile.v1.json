@@ -52,6 +52,7 @@
           "items": {"enum": ["customers", "employees", "patients", "minors", "public"]}
         },
         "large_scale": {"$ref": "#/$defs/yesno"},
+        "household_use": {"$ref": "#/$defs/yesno", "description": "Purely personal or household activity (GDPR art. 2.2.c). Optional: missing means no"},
         "profiling_or_automated_decisions": {"$ref": "#/$defs/yesno"}
       }
     },
