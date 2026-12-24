@@ -11,7 +11,7 @@ Any repository can use it, public or private, yours or your company's.
 | Module | What you get | Needs a profile | When it runs | Turns the check red |
 |---|---|---|---|---|
 | compliance | risks and obligations under Spanish and EU law | `compliance.yml` | every PR, weekly | only if the profile is not valid |
-| architecture | patterns to consider or review | `architecture.yml` | weekly, not on PRs | only if the profile is not valid |
+| architecture | patterns to consider or review | `architecture.yml` | every PR, weekly | only if the profile is not valid |
 | vulnerabilities | published security flaws in what you use | no | every PR, weekly | if a flaw must be solved first |
 
 **2. Add the workflow.** Copy [`templates/governance.yml`](../templates/governance.yml) to
@@ -36,7 +36,6 @@ jobs:
     uses: manu-gt-hub/governance-bot/.github/workflows/evaluate-compliance.yml@v1
     with: { profile: compliance.yml, language: english }
   architecture:
-    if: github.event_name != 'pull_request' # to reflect on, not a gate
     uses: manu-gt-hub/governance-bot/.github/workflows/evaluate-architecture.yml@v1
     with: { profile: architecture.yml, language: english }
   vulnerabilities:

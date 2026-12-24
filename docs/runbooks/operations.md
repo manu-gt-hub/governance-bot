@@ -8,7 +8,7 @@
 | `watch-compliance.yml` (**Legal watch**) | daily 05:23 UTC (GitHub may delay it) + manual | issue with new items from BOE / EDPB / AEPD / AESIA; PR `watch/corpus-YYYYMMDD` if a consolidated law text changed; commits `modules/compliance/watch-state.json` to `main` | Issues, Pull requests |
 | `watch-architecture.yml` (**Architecture watch**) | monthly, 1st at 05:41 UTC + manual | one "Monthly radar YYYY-MM" issue if a high-signal item appeared; commits `modules/architecture/watch-state.json` | Issues |
 | `evaluate-compliance.yml` | called by projects (`@v1`) | compliance report in the **project**: PR comment, or one issue updated in place, plus artifact `compliance-report` | the project's PR / Issues / run artifacts |
-| `evaluate-architecture.yml` | called by projects (`@v1`), weekly | architecture report in the **project**, same channels, artifact `architecture-report` | the project's Issues / run artifacts |
+| `evaluate-architecture.yml` | called by projects (`@v1`), every PR and weekly | architecture report in the **project**, same channels, artifact `architecture-report` | the project's Issues / run artifacts |
 | `evaluate-vulnerabilities.yml` | called by projects (`@v1`), every PR and weekly | PR comment in the **project** (or one issue updated in place), artifact `vulnerability-report`; the check fails if something must be solved before merging | the project's PR / Issues |
 | `security.yml` | every PR, push to `main` and Mondays | `scripts/security_check.py` and gitleaks on this repo | PR checks |
 | `governance.yml` | this repo evaluated as a project | same as any project | this repo |
