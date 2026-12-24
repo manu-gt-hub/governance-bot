@@ -1,0 +1,328 @@
+# Module "core": GDPR + LOPDGDD basics and LSSI.
+#
+# Each item:
+#   id                  stable identifier (core.<slug>)
+#   question            shown in the report, per language: {es: ..., en: ...}
+#   applies_if          condition over the profile (see src/common/conditions.py):
+#                         {field: a.b, is: value} | {field, in: [..]} | {field, contains: v}
+#                         {field, not_empty: true} | {all: [..]} | {any: [..]} | {not: cond}
+#                       A field set to "unknown" makes the condition unknown: reported, never false.
+#   legal_refs          [{law, article}]: every one must exist in corpus/ (checked in CI)
+#   evidence            what to look for in the project's files: path globs and/or text patterns
+#                       (case-insensitive regular expressions)
+#   severity            high | medium | low
+#   escalate_to_lawyer  true: the report always sends the item to a lawyer, with what was found
+#   advice              what to do when no evidence is found, per language
+
+module: core
+title: Protección de datos (RGPD, LOPDGDD) y servicios de la sociedad de la información (LSSI)
+
+items:
+  - id: core.lawful-basis
+    question:
+      es: "¿Está documentada la base jurídica de cada tratamiento de datos personales?"
+      en: "Is the lawful basis of each processing of personal data documented?"
+    applies_if: {field: personal_data.processed, is: true}
+    legal_refs:
+      - {law: gdpr, article: "6"}
+      - {law: gdpr, article: "5"}
+    evidence:
+      patterns: ['base (jur[ií]dica|legal|de legitimaci[oó]n)', 'lawful basis', 'legal basis']
+    severity: high
+    escalate_to_lawyer: false
+    advice:
+      es: "Documentar, para cada tratamiento, su finalidad y su base jurídica (art. 6.1 RGPD)."
+      en: "Document the purpose and the lawful basis of each processing (GDPR art. 6.1)."
+
+  - id: core.transparency
+    question:
+      es: "¿Se informa a los interesados (política de privacidad o cláusula informativa)?"
+      en: "Are data subjects informed (privacy policy or information notice)?"
+    applies_if: {field: personal_data.processed, is: true}
+    legal_refs:
+      - {law: gdpr, article: "13"}
+      - {law: gdpr, article: "14"}
+      - {law: lopdgdd, article: "11"}
+    evidence:
+      paths: ['**/*privacidad*', '**/*privacy*']
+      patterns:
+        - 'pol[ií]tica de privacidad'
+        - 'privacy (policy|notice)'
+        - 'informaci[oó]n b[aá]sica sobre protecci[oó]n de datos'
+        - 'cl[aá]usula informativa'
+    severity: high
+    escalate_to_lawyer: false
+    advice:
+      es: "Redactar la información de los arts. 13 y 14 RGPD (por capas, art. 11 LOPDGDD) y mostrarla donde se recogen los datos."
+      en: "Write the information of GDPR arts. 13 and 14 (in layers, LOPDGDD art. 11) and show it where data is collected."
+
+  - id: core.retention
+    question:
+      es: "¿Están definidos los plazos de conservación y el borrado de los datos?"
+      en: "Are retention periods and the deletion of data defined?"
+    applies_if: {field: personal_data.processed, is: true}
+    legal_refs:
+      - {law: gdpr, article: "5"}
+      - {law: gdpr, article: "13"}
+    evidence:
+      patterns:
+        - 'plazos? de conservaci[oó]n'
+        - 'retention (period|policy)'
+        - 'borrado de (los )?datos'
+        - 'supresi[oó]n de (los )?datos'
+        - 'delete (the )?(client|user|customer) and all'
+    severity: medium
+    escalate_to_lawyer: false
+    advice:
+      es: "Fijar cuánto tiempo se guarda cada dato y cómo se borra; documentarlo."
+      en: "Set how long each piece of data is kept and how it is deleted; document it."
+
+  - id: core.records-of-processing
+    question:
+      es: "¿Existe un registro de las actividades de tratamiento?"
+      en: "Is there a record of processing activities?"
+    applies_if: {field: personal_data.processed, is: true}
+    legal_refs:
+      - {law: gdpr, article: "30"}
+      - {law: lopdgdd, article: "31"}
+    evidence:
+      patterns:
+        - 'registro de (las )?actividades de tratamiento'
+        - 'records? of processing'
+        - '\bROPA\b'
+    severity: medium
+    escalate_to_lawyer: false
+    advice:
+      es: "Mantener el registro del art. 30 RGPD (responsable del tratamiento o encargado, según el caso)."
+      en: "Keep the record of GDPR art. 30 (as controller or processor, as the case may be)."
+
+  - id: core.processor-contract
+    question:
+      es: "¿Hay contrato de encargo del tratamiento con cada encargado (incluido el desarrollador, si accede a los datos)?"
+      en: "Is there a data processing agreement with each processor (including the developer, if they access the data)?"
+    applies_if:
+      all:
+        - {field: personal_data.processed, is: true}
+        - {field: roles.processors, not_empty: true}
+    legal_refs:
+      - {law: gdpr, article: "28"}
+    evidence:
+      patterns:
+        - 'contrato de encargad'
+        - 'encargado del tratamiento'
+        - 'data processing (agreement|addendum)'
+        - '\bDPA\b'
+    severity: high
+    escalate_to_lawyer: false
+    advice:
+      es: "Firmar con cada encargado un contrato con el contenido del art. 28.3 RGPD."
+      en: "Sign with each processor an agreement with the content of GDPR art. 28.3."
+
+  - id: core.security
+    question:
+      es: "¿Están documentadas las medidas de seguridad técnicas y organizativas?"
+      en: "Are the technical and organisational security measures documented?"
+    applies_if: {field: personal_data.processed, is: true}
+    legal_refs:
+      - {law: gdpr, article: "32"}
+      - {law: gdpr, article: "5"}
+    evidence:
+      paths: ['**/SECURITY.md', '**/*seguridad*']
+      patterns:
+        - 'medidas de seguridad'
+        - 'security measures'
+        - 'cifrad[oa]|encrypt'
+        - 'control de acceso|access control'
+        - 'copias? de seguridad|backups?'
+    severity: medium
+    escalate_to_lawyer: false
+    advice:
+      es: "Describir las medidas del art. 32 RGPD (cifrado, acceso, copias, pruebas) adecuadas al riesgo."
+      en: "Describe the measures of GDPR art. 32 (encryption, access, backups, testing) appropriate to the risk."
+
+  - id: core.privacy-by-design
+    question:
+      es: "¿Se aplica protección de datos desde el diseño y por defecto (minimización, seudonimización)?"
+      en: "Is data protection applied by design and by default (minimisation, pseudonymisation)?"
+    applies_if: {field: personal_data.processed, is: true}
+    legal_refs:
+      - {law: gdpr, article: "25"}
+    evidence:
+      patterns:
+        - 'privacidad desde el dise[nñ]o'
+        - 'privacy by (design|default)'
+        - 'minimizaci[oó]n'
+        - 'minimi[sz]ation'
+        - 'seud[oó]nimiz|pseudonymi[sz]'
+        - 'no personal data in (the )?logs'
+    severity: medium
+    escalate_to_lawyer: false
+    advice:
+      es: "Documentar qué datos son estrictamente necesarios y cómo se protegen por defecto."
+      en: "Document which data is strictly necessary and how it is protected by default."
+
+  - id: core.breach-procedure
+    question:
+      es: "¿Hay un procedimiento para detectar y notificar violaciones de seguridad de los datos?"
+      en: "Is there a procedure to detect and notify personal data breaches?"
+    applies_if: {field: personal_data.processed, is: true}
+    legal_refs:
+      - {law: gdpr, article: "33"}
+    evidence:
+      patterns:
+        - 'violaci[oó]n de (la )?seguridad'
+        - 'brecha de (seguridad|datos)'
+        - 'data breach'
+        - 'incident response'
+        - '72 (horas|hours)'
+    severity: medium
+    escalate_to_lawyer: false
+    advice:
+      es: "Definir cómo se detecta, registra y notifica una brecha a la autoridad en 72 horas."
+      en: "Define how a breach is detected, recorded and notified to the authority within 72 hours."
+
+  - id: core.special-categories-basis
+    question:
+      es: "¿Se ha identificado la excepción del art. 9 RGPD que permite tratar categorías especiales de datos?"
+      en: "Has the GDPR art. 9 exception that allows processing special categories of data been identified?"
+    applies_if: {field: personal_data.special_categories, not_empty: true}
+    legal_refs:
+      - {law: gdpr, article: "9"}
+    evidence:
+      patterns:
+        - 'art[ií]culo 9|art\. ?9'
+        - 'categor[ií]as especiales'
+        - 'special categor'
+    severity: high
+    escalate_to_lawyer: true
+    advice:
+      es: "Identificar con un abogado la excepción del art. 9.2 aplicable y documentarla."
+      en: "Identify with a lawyer the applicable exception of art. 9.2 and document it."
+
+  - id: core.dpia
+    question:
+      es: "¿Se ha valorado o hecho la evaluación de impacto relativa a la protección de datos (EIPD)?"
+      en: "Has a data protection impact assessment (DPIA) been considered or carried out?"
+    applies_if:
+      any:
+        - {field: personal_data.special_categories, not_empty: true}
+        - {field: personal_data.large_scale, is: true}
+        - {field: personal_data.profiling_or_automated_decisions, is: true}
+    legal_refs:
+      - {law: gdpr, article: "35"}
+    evidence:
+      patterns:
+        - 'evaluaci[oó]n de impacto'
+        - '\bEIPD\b'
+        - '\bDPIA\b'
+        - 'impact assessment'
+    severity: high
+    escalate_to_lawyer: true
+    advice:
+      es: "Confirmar si la EIPD es obligatoria (art. 35.1 y 35.3 RGPD) y, si lo es, hacerla antes de tratar los datos."
+      en: "Confirm whether a DPIA is mandatory (GDPR arts. 35.1 and 35.3) and, if so, carry it out before processing the data."
+
+  - id: core.dpo
+    question:
+      es: "¿Hay que designar un delegado de protección de datos (DPD)?"
+      en: "Must a data protection officer (DPO) be designated?"
+    applies_if:
+      all:
+        - {field: personal_data.processed, is: true}
+        - any:
+            - {field: personal_data.large_scale, is: true}
+            - {field: project.sector, in: [education, finance, health, energy]}
+    legal_refs:
+      - {law: gdpr, article: "37"}
+      - {law: lopdgdd, article: "34"}
+    evidence:
+      patterns:
+        - 'delegad[oa] de protecci[oó]n de datos'
+        - 'data protection officer'
+        - '\bDPO\b|\bDPD\b'
+    severity: medium
+    escalate_to_lawyer: true
+    advice:
+      es: "Comprobar si el responsable está en el art. 37.1 RGPD o en la lista del art. 34.1 LOPDGDD."
+      en: "Check whether the controller falls under GDPR art. 37.1 or the list of LOPDGDD art. 34.1."
+
+  - id: core.international-transfers
+    question:
+      es: "¿Las transferencias de datos fuera del EEE tienen base (decisión de adecuación o garantías adecuadas)?"
+      en: "Do transfers of data outside the EEA have a basis (adequacy decision or appropriate safeguards)?"
+    applies_if: {field: hosting.transfers_outside_eea, is: true}
+    legal_refs:
+      - {law: gdpr, article: "44"}
+      - {law: gdpr, article: "45"}
+      - {law: gdpr, article: "46"}
+    evidence:
+      patterns:
+        - 'decisi[oó]n de adecuaci[oó]n'
+        - 'adequacy decision'
+        - 'cl[aá]usulas contractuales tipo'
+        - 'standard contractual clauses'
+        - '\bSCCs?\b'
+        - 'Data Privacy Framework'
+    severity: high
+    escalate_to_lawyer: true
+    advice:
+      es: "Identificar cada transferencia y su base (art. 45 o 46 RGPD)."
+      en: "Identify each transfer and its basis (GDPR art. 45 or 46)."
+
+  - id: core.lssi-general-info
+    question:
+      es: "¿La web o app muestra la información general del prestador (aviso legal)?"
+      en: "Does the website or app show the provider's general information (legal notice)?"
+    applies_if: {field: product.public_website_or_app, is: true}
+    legal_refs:
+      - {law: lssi, article: "10"}
+    evidence:
+      paths: ['**/*aviso*legal*', '**/*legal*notice*', '**/*imprint*']
+      patterns:
+        - 'aviso legal'
+        - 'legal notice'
+        - 'registro mercantil'
+    severity: medium
+    escalate_to_lawyer: false
+    advice:
+      es: "Publicar nombre, domicilio, contacto, NIF y datos registrales (art. 10 LSSI)."
+      en: "Publish name, address, contact, tax ID and registry details (LSSI art. 10)."
+
+  - id: core.cookies
+    question:
+      es: "¿Se pide consentimiento informado antes de usar cookies o rastreadores no necesarios?"
+      en: "Is informed consent requested before using non-essential cookies or trackers?"
+    applies_if: {field: product.uses_cookies_or_trackers, is: true}
+    legal_refs:
+      - {law: lssi, article: "22"}
+    evidence:
+      paths: ['**/*cookie*']
+      patterns:
+        - 'pol[ií]tica de cookies'
+        - 'cookie (policy|consent|banner)'
+        - 'consentimiento.{0,40}cookies'
+    severity: high
+    escalate_to_lawyer: false
+    advice:
+      es: "Informar y pedir consentimiento antes de instalar cookies no técnicas (art. 22.2 LSSI)."
+      en: "Inform and ask for consent before setting non-technical cookies (LSSI art. 22.2)."
+
+  - id: core.commercial-communications
+    question:
+      es: "Si se envían comunicaciones comerciales electrónicas, ¿hay consentimiento y una forma sencilla de darse de baja?"
+      en: "If electronic commercial communications are sent, is there consent and a simple way to unsubscribe?"
+    applies_if: {field: product.sells_online, is: true}
+    legal_refs:
+      - {law: lssi, article: "21"}
+      - {law: lssi, article: "22"}
+    evidence:
+      patterns:
+        - 'newsletter'
+        - 'darse de baja|dar de baja'
+        - 'unsubscribe'
+        - 'comunicaciones comerciales'
+    severity: low
+    escalate_to_lawyer: false
+    advice:
+      es: "Recoger consentimiento previo (salvo clientes, art. 21.2 LSSI) e incluir una baja gratuita en cada envío."
+      en: "Get prior consent (except customers, LSSI art. 21.2) and include a free opt-out in every message."

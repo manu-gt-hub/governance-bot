@@ -1,0 +1,39 @@
+name: Vulnerability review (reusable)
+
+# Called by every project's .github/workflows/governance.yml:
+#   uses: manu-gt-hub/governance-bot/.github/workflows/evaluate-vulnerabilities.yml@v1
+# The caller grants contents: read, pull-requests: write, issues: write.
+# Contract (do not break without a v2): report as PR comment on pull_request, as one updated
+# issue otherwise, and as an artifact; the job fails when something must be solved first.
+
+on:
+  workflow_call:
+    inputs:
+      language:
+        description: "Report language: english or spanish (default: DEFAULT_LANGUAGE, else english)"
+        type: string
+        default: ""
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: review
+        uses: manu-gt-hub/governance-bot/.github/actions/vulnerabilities@v1
+        with:
+          language: ${{ inputs.language || vars.DEFAULT_LANGUAGE || 'english' }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vulnerability-report
+          path: vulnerability-report/
+          if-no-files-found: warn
+
+      - name: Fail when something must be solved before merging
+        if: steps.review.outputs.passed != 'true'
+        run: |
+          echo "::error::published vulnerabilities to solve: see the report"
+          exit 1

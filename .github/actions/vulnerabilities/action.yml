@@ -1,0 +1,60 @@
+name: Vulnerability review (governance-bot)
+description: >
+  Published vulnerabilities (OSV.dev, CISA KEV) of the checked-out project's dependencies,
+  languages, images and GitHub Actions, compared with the base of the pull request. Sends package names and versions to OSV.dev,
+  nothing else.
+
+inputs:
+  language:
+    description: "Report language: english (default) or spanish (also en / es)"
+    default: english
+  github-token:
+    description: Token used to publish (needs pull-requests and issues write)
+    default: ${{ github.token }}
+
+outputs:
+  passed:
+    description: "'true' if nothing stops the pull request"
+    value: ${{ steps.review.outputs.passed }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+
+    - name: Install the reviewer
+      shell: bash
+      run: uv sync --locked --no-dev --project "$GITHUB_ACTION_PATH/../../.."
+
+    - name: Review
+      id: review
+      shell: bash
+      env:
+        HUB: ${{ github.action_path }}/../../..
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        LANGUAGE_INPUT: ${{ inputs.language }}
+        PYTHONIOENCODING: utf-8
+      run: |
+        base=()
+        if [ -n "$BASE_SHA" ]; then
+          git fetch -q --depth=1 origin "$BASE_SHA"
+          git worktree add -q --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+          base=(--base "$RUNNER_TEMP/base")
+        fi
+        out="$GITHUB_WORKSPACE/vulnerability-report"
+        passed=true
+        PYTHONPATH="$HUB/src:$HUB/scripts" uv run --no-sync --project "$HUB" \
+          python -m vulnerabilities evaluate --project "$GITHUB_WORKSPACE" "${base[@]}" \
+          --out "$out" --language "$LANGUAGE_INPUT" || passed=false
+        echo "passed=$passed" >> "$GITHUB_OUTPUT"
+        cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Publish
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        REPO: ${{ github.repository }}
+        EVENT: ${{ github.event_name }}
+        PR: ${{ github.event.pull_request.number }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: bash "$GITHUB_ACTION_PATH/../../../scripts/publish-report.sh" "$GITHUB_WORKSPACE/vulnerability-report/report.md"

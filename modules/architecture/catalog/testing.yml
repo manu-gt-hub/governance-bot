@@ -1,0 +1,85 @@
+# Area "testing". Item format: see software.yml.
+
+area: testing
+title: {es: Pruebas, en: Testing}
+
+items:
+  - id: testing.pyramid
+    ring: adopt
+    title: {es: Pirámide de pruebas, en: Test pyramid}
+    summary:
+      es: "Muchas pruebas unitarias rápidas, menos de integración y pocas de extremo a extremo. Da confianza sin que la suite tarde ni falle al azar."
+      en: "Many fast unit tests, fewer integration tests and few end-to-end ones. Confidence without a slow, flaky suite."
+    when_not:
+      es: "Scripts de un solo uso."
+      en: "Throwaway scripts."
+    applies_if: {field: project.stage, in: [mvp, production]}
+    evidence:
+      paths: ['tests/**', 'test/**', '**/*_test.py', '**/test_*.py', '**/*.test.ts', '**/*.spec.ts']
+    sources:
+      - {title: "Martin Fowler · The practical test pyramid", url: "https://martinfowler.com/articles/practical-test-pyramid.html"}
+    added: 2026-12-13
+
+  - id: testing.testcontainers
+    ring: adopt
+    title: {es: Integración con dependencias reales en contenedores, en: Integration tests against real dependencies in containers}
+    summary:
+      es: "Probar contra un Postgres, Kafka o Redis de verdad levantado en un contenedor por la propia prueba, en lugar de mocks que no se comportan igual."
+      en: "Test against a real Postgres, Kafka or Redis started in a container by the test itself, instead of mocks that behave differently."
+    when_not:
+      es: "Sin dependencias externas, o en CI sin Docker disponible."
+      en: "No external dependencies, or CI without Docker."
+    applies_if: {all: [{field: project.stage, in: [mvp, production]}, {any: [{field: data.storage, not_empty: true}, {field: software.async_messaging, is: true}]}]}
+    evidence:
+      patterns: ['testcontainers']
+    sources:
+      - {title: "Testcontainers", url: "https://testcontainers.com/"}
+    added: 2026-12-13
+
+  - id: testing.contract-tests
+    ring: trial
+    title: {es: Pruebas de contrato entre servicios, en: Contract tests between services}
+    summary:
+      es: "Cada consumidor publica lo que espera de una API y el proveedor lo verifica en su CI. Detecta roturas sin entornos de integración completos."
+      en: "Each consumer publishes what it expects from an API and the provider verifies it in its CI. Catches breaks without full integration environments."
+    when_not:
+      es: "Un único servicio o APIs consumidas solo por su propio equipo en el mismo repo."
+      en: "A single service or APIs consumed only by the same team in the same repo."
+    applies_if: {field: software.style, is: microservices}
+    evidence:
+      patterns: ['\bpact\b', 'schemathesis']
+    sources:
+      - {title: "Pact docs", url: "https://docs.pact.io/"}
+    added: 2026-12-13
+
+  - id: testing.property-based
+    ring: assess
+    title: {es: Pruebas basadas en propiedades, en: Property-based testing}
+    summary:
+      es: "En vez de ejemplos fijos, se declaran propiedades que siempre deben cumplirse y la herramienta genera cientos de casos, incluidos los raros."
+      en: "Instead of fixed examples, declare properties that must always hold and let the tool generate hundreds of cases, including odd ones."
+    when_not:
+      es: "Código de pegamento sin lógica propia."
+      en: "Glue code without its own logic."
+    applies_if: {all: [{field: project.stage, in: [mvp, production]}, {field: software.languages, contains: python}]}
+    evidence:
+      patterns: ['from hypothesis', 'import hypothesis']
+    sources:
+      - {title: "Hypothesis", url: "https://hypothesis.readthedocs.io/"}
+    added: 2026-12-13
+
+  - id: testing.llm-regression
+    ring: adopt
+    title: {es: Regresión de prompts en CI, en: Prompt regression tests in CI}
+    summary:
+      es: "Las evals del sistema con LLM se ejecutan en CI en cada cambio de prompt o modelo, con umbrales que bloquean el merge si empeora."
+      en: "The LLM system's evals run in CI on every prompt or model change, with thresholds that block the merge if it gets worse."
+    when_not:
+      es: "Mientras no existan evals (ver ai.llm-evals)."
+      en: "Until evals exist (see ai.llm-evals)."
+    applies_if: {all: [{field: project.stage, in: [mvp, production]}, {field: ai.kinds, not_empty: true}]}
+    evidence:
+      patterns: ['promptfoo eval', 'deepeval test run', 'pytest.*evals']
+    sources:
+      - {title: "promptfoo", url: "https://www.promptfoo.dev/"}
+    added: 2026-12-13

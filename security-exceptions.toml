@@ -1,0 +1,7 @@
+# Known vulnerabilities accepted for now. Each needs a reason and an expiry date; that day the
+# gate blocks again and somebody has to look.
+
+[[vulnerability]]
+id = "CVE-2026-137940"  # pillow 13.0.0, no fixed version yet
+reason = "Comes with python-pptx, which only reads the owner's own decks, and ImageMath is not used"
+expires = 2027-02-01

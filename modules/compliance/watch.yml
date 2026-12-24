@@ -1,0 +1,65 @@
+# Official sources watched every day by `python -m compliance watch` (.github/workflows/watch-compliance.yml).
+# The watcher only detects: it opens an issue in this repository with the new items, for a
+# human to decide whether a checklist or the corpus must change. Changes to the consolidated
+# text of corpus laws are detected separately by `fetch-corpus` and proposed as a PR.
+#
+# A new source is only seeded on its first run (nothing reported), so adding one never floods
+# the issue. A source that fails is listed in the issue: fix its url or link_pattern.
+
+# Items whose title contains one of these words (accents and case ignored) are reported,
+# unless a source has its own `keywords`.
+keywords:
+  - protección de datos
+  - datos personales
+  - inteligencia artificial
+  - sociedad de la información
+  - comercio electrónico
+  - ciberseguridad
+  - servicios digitales
+  - firma electrónica
+  - consumidores y usuarios
+  - data protection
+  - personal data
+  - artificial intelligence
+  - AI Act
+  - GDPR
+  - cookies
+
+sources:
+  - id: boe
+    name: BOE (sumario diario)
+    type: boe-summary
+    days: 3             # recent days read on each run: a skipped run loses nothing
+
+  - id: edpb-news
+    name: EDPB · noticias
+    type: feed
+    url: https://www.edpb.europa.eu/feed/news_en
+    keywords: []        # every EDPB news item is relevant
+
+  - id: edpb-publications
+    name: EDPB · publicaciones (directrices, opiniones)
+    type: feed
+    url: https://www.edpb.europa.eu/feed/publications_en
+    keywords: []
+
+  - id: aepd-press
+    name: AEPD · notas de prensa
+    type: page
+    url: https://www.aepd.es/prensa-y-comunicacion/notas-de-prensa
+    link_pattern: '/prensa-y-comunicacion/notas-de-prensa/.+'
+    keywords: []
+
+  - id: aepd-blog
+    name: AEPD · blog
+    type: page
+    url: https://www.aepd.es/prensa-y-comunicacion/blog
+    link_pattern: '/prensa-y-comunicacion/blog/.+'
+    keywords: []
+
+  - id: aesia
+    name: AESIA (supervisión de la IA)
+    type: page
+    url: https://aesia.digital.gob.es/es
+    link_pattern: '/es/.+'
+    keywords: []

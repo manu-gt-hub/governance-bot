@@ -1,0 +1,73 @@
+name: Compliance evaluation (governance-bot)
+description: >
+  Deterministic compliance report of the checked-out project (compliance.yml + files),
+  against the corpus and checklists of governance-bot (module compliance). Runs on the runner only: nothing
+  is sent to external services.
+
+inputs:
+  profile:
+    description: Path of the compliance profile, relative to the workspace
+    default: compliance.yml
+  out:
+    description: Directory for report.md and report.json
+    default: compliance-report
+  language:
+    description: "Report language: english (default) or spanish (also en / es)"
+    default: english
+  publish:
+    description: "true: comment on the PR, or create/update the compliance report issue"
+    default: "true"
+  github-token:
+    description: Token used to publish (needs pull-requests and issues write)
+    default: ${{ github.token }}
+
+outputs:
+  valid:
+    description: "'true' if the profile is valid"
+    value: ${{ steps.evaluate.outputs.valid }}
+  report:
+    description: Path of report.md
+    value: ${{ steps.evaluate.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+
+    - name: Install the evaluator
+      shell: bash
+      run: uv sync --locked --no-dev --project "$GITHUB_ACTION_PATH/../../.."
+
+    - name: Evaluate
+      id: evaluate
+      shell: bash
+      env:
+        HUB: ${{ github.action_path }}/../../..
+        HUB_REF: ${{ github.action_ref }}
+        PROFILE: ${{ inputs.profile }}
+        OUT: ${{ inputs.out }}
+        LANGUAGE_INPUT: ${{ inputs.language }}
+        PYTHONIOENCODING: utf-8
+      run: |
+        set +e
+        PYTHONPATH="$HUB/src" uv run --no-sync --project "$HUB" python -m compliance evaluate \
+          --project "$GITHUB_WORKSPACE" --profile "$PROFILE" --out "$GITHUB_WORKSPACE/$OUT" \
+          --language "$LANGUAGE_INPUT"
+        code=$?
+        set -e
+        echo "valid=$([ $code -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        echo "report=$GITHUB_WORKSPACE/$OUT/report.md" >> "$GITHUB_OUTPUT"
+        cat "$GITHUB_WORKSPACE/$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"
+        [ -f "$GITHUB_WORKSPACE/$OUT/report.md" ]
+
+    - name: Publish
+      if: inputs.publish == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        REPO: ${{ github.repository }}
+        EVENT: ${{ github.event_name }}
+        PR: ${{ github.event.pull_request.number }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        REPORT: ${{ steps.evaluate.outputs.report }}
+      run: bash "$GITHUB_ACTION_PATH/../../../scripts/publish-report.sh" "$REPORT"

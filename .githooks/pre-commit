@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Install once per clone: git config core.hooksPath .githooks
+# Blocks commits on main/master, failing checks and what scripts/security_check.py finds.
+# Never bypass with --no-verify.
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+branch="$(git rev-parse --abbrev-ref HEAD)"
+if { [ "$branch" = "main" ] || [ "$branch" = "master" ]; } && [ "${ALLOW_MAIN_COMMIT:-0}" != "1" ]; then
+  echo "pre-commit: commits on '$branch' are blocked. Create a branch (or ALLOW_MAIN_COMMIT=1 if explicitly intended)."
+  exit 1
+fi
+
+. .githooks/python.sh
+"$PY" scripts/security_check.py --staged || { echo "pre-commit: security gate failed."; exit 1; }
+
+SKIP_TESTS=1 bash scripts/check.sh || { echo "pre-commit: checks failed. Fix them; do not bypass the hook."; exit 1; }

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/manu-gt-hub/governance-bot/modules/compliance/schema/profile.v1.json",
+  "title": "Compliance profile v1 (compliance.yml)",
+  "description": "Facts about a project, never the law. Fields still set to TODO are treated as 'unknown' and reported as unfilled before this schema is applied.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "reviewed", "project", "roles", "personal_data", "hosting", "ai", "product", "evaluation"],
+  "$defs": {
+    "yesno": {"enum": [true, false, "unknown"]},
+    "strings": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+  },
+  "properties": {
+    "schema_version": {"const": 1},
+    "reviewed": {"anyOf": [{"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}, {"const": "unknown"}]},
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "client", "sector", "countries"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "client": {"type": "string", "minLength": 1},
+        "sector": {"enum": ["generic", "energy", "health", "finance", "education", "public-sector", "ecommerce", "other", "unknown"]},
+        "countries": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z]{2}$"}, "uniqueItems": true}
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["controller", "processors"],
+      "properties": {
+        "controller": {"type": "string", "minLength": 1},
+        "processors": {"$ref": "#/$defs/strings"}
+      }
+    },
+    "personal_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["processed", "categories", "special_categories", "data_subjects", "large_scale", "profiling_or_automated_decisions"],
+      "properties": {
+        "processed": {"$ref": "#/$defs/yesno"},
+        "categories": {
+          "type": "array", "uniqueItems": true,
+          "items": {"enum": ["contact", "identification", "location", "financial", "behavioural", "employees", "minors"]}
+        },
+        "special_categories": {
+          "type": "array", "uniqueItems": true,
+          "items": {"enum": ["health", "biometric", "genetic", "ethnic-origin", "political", "religious", "sex-life", "union", "criminal"]}
+        },
+        "data_subjects": {
+          "type": "array", "uniqueItems": true,
+          "items": {"enum": ["customers", "employees", "patients", "minors", "public"]}
+        },
+        "large_scale": {"$ref": "#/$defs/yesno"},
+        "profiling_or_automated_decisions": {"$ref": "#/$defs/yesno"}
+      }
+    },
+    "hosting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["regions", "providers", "transfers_outside_eea"],
+      "properties": {
+        "regions": {"$ref": "#/$defs/strings"},
+        "providers": {"$ref": "#/$defs/strings"},
+        "transfers_outside_eea": {"$ref": "#/$defs/yesno"}
+      }
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["used", "role", "purposes", "models", "interacts_with_people", "generates_content"],
+      "properties": {
+        "used": {"$ref": "#/$defs/yesno"},
+        "role": {"enum": ["provider", "deployer", "none", "unknown"]},
+        "purposes": {"$ref": "#/$defs/strings"},
+        "models": {"$ref": "#/$defs/strings"},
+        "interacts_with_people": {"$ref": "#/$defs/yesno"},
+        "generates_content": {"$ref": "#/$defs/yesno"}
+      }
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["public_website_or_app", "sells_online", "uses_cookies_or_trackers", "essential_or_important_entity", "product_with_digital_elements_sold"],
+      "properties": {
+        "public_website_or_app": {"$ref": "#/$defs/yesno"},
+        "sells_online": {"$ref": "#/$defs/yesno"},
+        "uses_cookies_or_trackers": {"$ref": "#/$defs/yesno"},
+        "essential_or_important_entity": {"$ref": "#/$defs/yesno"},
+        "product_with_digital_elements_sold": {"$ref": "#/$defs/yesno"}
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["include", "exclude", "send_to_llm"],
+      "properties": {
+        "include": {"$ref": "#/$defs/strings"},
+        "exclude": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "send_to_llm": {"type": "boolean"},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

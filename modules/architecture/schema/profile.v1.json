@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/manu-gt-hub/governance-bot/modules/architecture/schema/profile.v1.json",
+  "title": "Architecture profile v1 (architecture.yml)",
+  "description": "Facts about how a project is built, never recommendations. Fields still set to TODO are treated as 'unknown' and reported as unfilled before this schema is applied.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "reviewed", "project", "areas", "software", "data", "ai", "deployment", "testing", "security", "evaluation"],
+  "$defs": {
+    "yesno": {"enum": [true, false, "unknown"]},
+    "strings": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+  },
+  "properties": {
+    "schema_version": {"const": 1},
+    "reviewed": {"anyOf": [{"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}, {"const": "unknown"}]},
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "stage"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "kind": {
+          "type": "array", "uniqueItems": true,
+          "items": {"enum": ["web-app", "api", "pipeline", "agent", "ml-model", "library", "cli", "iac", "other"]}
+        },
+        "stage": {"enum": ["poc", "mvp", "production", "unknown"]}
+      }
+    },
+    "areas": {
+      "description": "Catalog areas reviewed for this project",
+      "type": "array", "uniqueItems": true,
+      "items": {"enum": ["software", "data", "ai", "deployment", "testing", "security", "models"]}
+    },
+    "software": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["languages", "style", "exposes_api", "async_messaging"],
+      "properties": {
+        "languages": {"$ref": "#/$defs/strings"},
+        "style": {"enum": ["script", "library", "monolith", "modular-monolith", "microservices", "serverless", "unknown"]},
+        "exposes_api": {"$ref": "#/$defs/yesno"},
+        "async_messaging": {"$ref": "#/$defs/yesno"}
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["used", "processing", "storage", "platforms", "volume"],
+      "properties": {
+        "used": {"$ref": "#/$defs/yesno"},
+        "processing": {"type": "array", "uniqueItems": true, "items": {"enum": ["batch", "streaming", "interactive"]}},
+        "storage": {"$ref": "#/$defs/strings"},
+        "platforms": {"$ref": "#/$defs/strings"},
+        "volume": {"enum": ["small", "medium", "large", "unknown"]}
+      }
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["used", "kinds", "purposes", "models", "data_must_stay_local"],
+      "properties": {
+        "used": {"$ref": "#/$defs/yesno"},
+        "kinds": {"type": "array", "uniqueItems": true, "items": {"enum": ["llm", "rag", "agents", "embeddings", "classic-ml", "vision", "speech"]}},
+        "purposes": {"type": "array", "uniqueItems": true, "items": {"enum": ["chat", "extraction", "classification", "summarisation", "search", "code", "generation", "forecasting", "other"]}},
+        "models": {"$ref": "#/$defs/strings"},
+        "data_must_stay_local": {"$ref": "#/$defs/yesno"}
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targets", "containers", "iac", "ci_cd"],
+      "properties": {
+        "targets": {"type": "array", "uniqueItems": true, "items": {"enum": ["local", "kubernetes", "serverless", "vm", "paas", "databricks", "edge"]}},
+        "containers": {"$ref": "#/$defs/yesno"},
+        "iac": {"$ref": "#/$defs/yesno"},
+        "ci_cd": {"$ref": "#/$defs/yesno"}
+      }
+    },
+    "testing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "integration", "end_to_end"],
+      "properties": {
+        "unit": {"$ref": "#/$defs/yesno"},
+        "integration": {"$ref": "#/$defs/yesno"},
+        "end_to_end": {"$ref": "#/$defs/yesno"}
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["internet_facing", "authentication", "handles_secrets"],
+      "properties": {
+        "internet_facing": {"$ref": "#/$defs/yesno"},
+        "authentication": {"enum": ["none", "api-key", "oauth", "basic", "other", "unknown"]},
+        "handles_secrets": {"$ref": "#/$defs/yesno"}
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["include", "exclude"],
+      "properties": {
+        "include": {"$ref": "#/$defs/strings"},
+        "exclude": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

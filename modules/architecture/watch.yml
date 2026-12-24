@@ -1,0 +1,100 @@
+# Architecture sources read every month by `python -m radar watch`
+# (.github/workflows/watch-architecture.yml). The goal is HIGH SIGNAL: only items that may
+# change an architecture decision (a new pattern, a deprecation, a migration lesson, a
+# security change in the supply chain, a shift in how to build or evaluate AI systems).
+# A human still decides which ones become catalog patterns.
+#
+# How the filter works (title only, accents and case ignored):
+#   - `keywords` (below): an item must match at least one, unless its source sets its own
+#     `keywords` (`[]` = every item of that source, for low-volume, high-signal sources).
+#   - `exclude_keywords` (below, plus each source's own): an item matching one is dropped.
+# A new source is only seeded on its first run. A source that fails is listed in the issue.
+
+keywords:
+  - architecture
+  - pattern
+  - design
+  - migration
+  - migrating
+  - lessons
+  - postmortem
+  - post-mortem
+  - deprecat
+  - removal
+  - breaking change
+  - end of life
+  - security
+  - vulnerab
+  - supply chain
+  - evaluation
+  - evals
+  - agent
+  - retrieval
+  - rag
+  - mcp
+  - lakehouse
+  - streaming
+  - data contract
+  - testing
+  - at scale
+  - trade-off
+  - tradeoff
+
+exclude_keywords:
+  - webinar
+  - livestream
+  - register now
+  - kubecon
+  - summit
+  - conference
+  - meetup
+  - award
+  - hiring
+  - careers
+  - this week in
+  - weekly digest
+  - newsletter
+  - podcast
+  - recap
+  - customer story
+
+sources:
+  # software: low volume, high signal -> every item
+  - {id: martin-fowler, name: Martin Fowler, type: feed, area: software,
+     url: "https://martinfowler.com/feed.atom", keywords: []}
+  - {id: thoughtworks-radar, name: Thoughtworks Technology Radar, type: page, area: software,
+     url: "https://www.thoughtworks.com/radar",
+     link_pattern: '/radar/(techniques|tools|platforms|languages-and-frameworks)/.+', keywords: []}
+
+  # data
+  - {id: databricks, name: Databricks Blog, type: feed, area: data,
+     url: "https://www.databricks.com/feed",
+     exclude_keywords: [announcing, partner, customer, award, "data + ai summit"]}
+
+  # ai: engineering write-ups from builders, not news
+  - {id: anthropic-engineering, name: Anthropic · Engineering, type: page, area: ai,
+     url: "https://www.anthropic.com/engineering", link_pattern: '/engineering/.+', keywords: []}
+  - {id: simon-willison, name: Simon Willison, type: feed, area: ai,
+     url: "https://simonwillison.net/atom/everything/",
+     keywords: [agent, rag, retrieval, prompt injection, mcp, eval, embedding, architecture, pattern]}
+
+  # models: how to choose and evaluate, not every new checkpoint
+  - {id: huggingface, name: Hugging Face Blog, type: feed, area: models,
+     url: "https://huggingface.co/blog/feed.xml",
+     keywords: [benchmark, leaderboard, evaluation, eval, embedding, small model, quantiz, inference]}
+
+  # deployment: only what forces a change
+  - {id: kubernetes, name: Kubernetes Blog, type: feed, area: deployment,
+     url: "https://kubernetes.io/feed.xml",
+     keywords: [deprecat, removal, removed, breaking, security, "release:", sidecar, gateway api]}
+
+  # testing: low volume
+  - {id: google-testing, name: Google Testing Blog, type: feed, area: testing,
+     url: "https://testing.googleblog.com/feeds/posts/default", keywords: []}
+
+  # security
+  - {id: github-security, name: GitHub Blog · Security, type: feed, area: security,
+     url: "https://github.blog/security/feed/",
+     keywords: [supply chain, actions, vulnerab, advisory, secret, dependency, attack, sbom, attestation]}
+  - {id: owasp-genai, name: OWASP GenAI Security Project, type: page, area: security,
+     url: "https://genai.owasp.org/", link_pattern: 'genai\.owasp\.org/(resource|\d{4})/.+', keywords: []}

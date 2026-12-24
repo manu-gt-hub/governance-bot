@@ -1,0 +1,86 @@
+# Area "deployment": packaging, infrastructure and delivery. Item format: see software.yml.
+
+area: deployment
+title: {es: Despliegues, en: Deployment}
+
+items:
+  - id: deployment.ci-pipeline
+    ring: adopt
+    title: {es: Integración continua en cada cambio, en: Continuous integration on every change}
+    summary:
+      es: "Lint, tests y comprobaciones se ejecutan solos en cada push y PR, con los mismos comandos que en local."
+      en: "Lint, tests and checks run automatically on every push and PR, with the same commands as locally."
+    when_not:
+      es: "No hay caso razonable para no tenerla en un repo compartido o con cliente."
+      en: "No reasonable case for skipping it in a shared or client repo."
+    applies_if: {field: project.stage, in: [poc, mvp, production]}
+    evidence:
+      paths: ['.github/workflows/*.yml', '.gitlab-ci.yml', 'azure-pipelines.yml']
+    sources:
+      - {title: "Martin Fowler · Continuous Integration", url: "https://martinfowler.com/articles/continuousIntegration.html"}
+    added: 2026-12-13
+
+  - id: deployment.iac
+    ring: adopt
+    title: {es: Infraestructura como código, en: Infrastructure as code}
+    summary:
+      es: "La infraestructura se declara en ficheros versionados (Terraform/OpenTofu, Bicep, manifiestos de Kubernetes) y se aplica desde CI, no a mano en la consola."
+      en: "Infrastructure is declared in versioned files (Terraform/OpenTofu, Bicep, Kubernetes manifests) and applied from CI, not by hand in a console."
+    when_not:
+      es: "Todo se ejecuta en local o en un servicio totalmente gestionado sin configuración propia."
+      en: "Everything runs locally or on a fully managed service with no own configuration."
+    applies_if: {all: [{field: project.stage, in: [mvp, production]}, {field: deployment.targets, in_any: [kubernetes, serverless, vm, paas, databricks]}]}
+    evidence:
+      paths: ['**/*.tf', '**/*.bicep', 'k8s/**', 'helm/**', '**/kustomization.y*ml', '**/databricks.yml', 'wrangler.toml', 'wrangler.json', 'wrangler.jsonc', 'serverless.yml']
+    sources:
+      - {title: "HashiCorp · What is Infrastructure as Code", url: "https://developer.hashicorp.com/terraform/intro"}
+      - {title: "OpenTofu", url: "https://opentofu.org/"}
+    added: 2026-12-13
+
+  - id: deployment.multi-arch-images
+    ring: adopt
+    title: {es: Imágenes de contenedor multiarquitectura, en: Multi-architecture container images}
+    summary:
+      es: "Construir las imágenes para amd64 y arm64 a la vez. La misma imagen corre en la nube, en un portátil con ARM o en una Raspberry Pi."
+      en: "Build images for amd64 and arm64 at once. The same image runs in the cloud, on an ARM laptop or on a Raspberry Pi."
+    when_not:
+      es: "Si todo el despliegue es de una sola arquitectura y nunca va a cambiar."
+      en: "If every target is one architecture and will stay that way."
+    applies_if: {all: [{field: deployment.containers, is: true}, {field: deployment.targets, in_any: [kubernetes, edge]}]}
+    evidence:
+      patterns: ['linux/arm64', 'platforms:\s*linux/amd64', 'buildx']
+    sources:
+      - {title: "Docker · Multi-platform builds", url: "https://docs.docker.com/build/building/multi-platform/"}
+    added: 2026-12-13
+
+  - id: deployment.gitops
+    ring: trial
+    title: {es: GitOps, en: GitOps}
+    summary:
+      es: "El estado deseado del clúster vive en git y un agente (Argo CD, Flux) lo reconcilia. Los despliegues son PRs y la vuelta atrás es un revert."
+      en: "The cluster's desired state lives in git and an agent (Argo CD, Flux) reconciles it. Deployments are PRs and rollback is a revert."
+    when_not:
+      es: "Un solo servicio en un solo entorno: un kubectl apply desde CI basta."
+      en: "One service in one environment: a kubectl apply from CI is enough."
+    applies_if: {field: deployment.targets, contains: kubernetes}
+    evidence:
+      patterns: ['argoproj\.io', 'fluxcd\.io']
+    sources:
+      - {title: "OpenGitOps principles", url: "https://opengitops.dev/"}
+    added: 2026-12-13
+
+  - id: deployment.progressive-delivery
+    ring: assess
+    title: {es: "Entrega progresiva (canary, blue-green)", en: "Progressive delivery (canary, blue-green)"}
+    summary:
+      es: "Las versiones nuevas reciben primero una parte del tráfico y se revierten solas si empeoran las métricas."
+      en: "New versions first receive a share of traffic and roll back automatically if metrics degrade."
+    when_not:
+      es: "Sin tráfico real ni métricas fiables no aporta nada."
+      en: "Without real traffic and reliable metrics it adds nothing."
+    applies_if: {all: [{field: project.stage, is: production}, {field: deployment.targets, contains: kubernetes}]}
+    evidence:
+      patterns: ['kind:\s*Rollout', 'flagger', 'canary']
+    sources:
+      - {title: "Argo Rollouts", url: "https://argoproj.github.io/argo-rollouts/"}
+    added: 2026-12-13

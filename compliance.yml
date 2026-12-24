@@ -1,0 +1,57 @@
+# Compliance profile of this project.
+#
+# This file describes FACTS about the project, not the law. The legal rules live in
+# manu-gt-hub/governance-bot (module compliance) and are updated there; this project picks
+# them up on its next run (every PR, weekly, or on demand) once the bot's v1 tag is moved.
+# Edit this file only when the PROJECT changes (new kind of data, AI feature, payments,
+# hosting region, client...), in the same PR.
+#
+# Use true | false | unknown for yes/no fields. "unknown" is honest and gets flagged
+# in the report; a wrong "false" silently hides obligations.
+
+schema_version: 1
+reviewed: 2026-11-11            # YYYY-MM-DD: last time you confirmed this file matches reality
+
+project:
+  name: governance-bot
+  client: own            # who commissions it ("own" if it is yours)
+  sector: generic            # generic | energy | health | finance | education | public-sector | ecommerce | other
+  countries: [ES]         # where the users / data subjects are
+
+roles:
+  controller: self        # who decides why and how personal data is processed (usually the client)
+  processors: []          # who processes it on their behalf, e.g. [self, aws, openai]
+
+personal_data:
+  processed: false   # analyses code, docs and public sources only, never real personal data
+  categories: []          # contact, identification, location, financial, behavioural, employees, minors
+  special_categories: []  # health, biometric, genetic, ethnic-origin, political, religious, sex-life, union, criminal
+  data_subjects: []       # customers, employees, patients, minors, public
+  large_scale: false
+  profiling_or_automated_decisions: false
+
+hosting:
+  regions: []             # e.g. [eu-west-1, on-prem-ES]
+  providers: [github]
+  transfers_outside_eea: unknown   # depends on GitHub runners and the LLM provider
+
+ai:
+  used: false             # v1 evaluator is deterministic; an optional LLM step may come later
+  role: none              # provider (you build/ship the AI system) | deployer (you use it) | none
+  purposes: []            # e.g. chatbot, scoring, recommendation, emotion-recognition, biometric-id
+  models: []              # vendor/model
+  interacts_with_people: false
+  generates_content: false
+
+product:
+  public_website_or_app: false
+  sells_online: false                       # consumer / e-commerce rules
+  uses_cookies_or_trackers: false
+  essential_or_important_entity: false      # NIS2
+  product_with_digital_elements_sold: false # Cyber Resilience Act
+
+evaluation:
+  include: ["src/**", "docs/**", "*.md"]
+  exclude: ["**/fixtures/**", "data/**"]
+  send_to_llm: false      # true ONLY if the client contract allows sending code/docs to an LLM API
+  notes: ""

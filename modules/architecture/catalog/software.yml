@@ -1,0 +1,129 @@
+# Area "software": structure, boundaries and decisions.
+#
+# Each item (see modules/architecture/README.md):
+#   id          stable identifier (<area>.<slug>)
+#   ring        adopt | trial | assess | hold   (hold = avoid for new work)
+#   title / summary / when_not   per language {es, en}: what it is, what it solves, when not to use it
+#   applies_if  condition over architecture.yml (same operators as compliance checklists)
+#   evidence    signs that the project ALREADY uses it: path globs and/or regex patterns
+#   sources     [{title, url}]: public, primary sources only
+#   added       YYYY-MM-DD, when it entered the catalog (reviewed in a PR)
+
+area: software
+title: {es: Arquitectura de software, en: Software architecture}
+
+items:
+  - id: software.adr
+    ring: adopt
+    title: {es: Registros de decisiones de arquitectura (ADR), en: Architecture decision records (ADR)}
+    summary:
+      es: "Cada decisión relevante queda escrita con su contexto, alternativas y consecuencias. Evita rediscutir lo ya decidido y explica el porqué a quien llegue después."
+      en: "Each significant decision is written down with its context, options and consequences. Avoids re-arguing settled choices and explains the why to newcomers."
+    when_not:
+      es: "Scripts de un solo uso o pruebas de concepto que se van a tirar."
+      en: "Throwaway scripts or proofs of concept."
+    applies_if: {all: [{field: project.stage, in: [mvp, production]}, {any: [{field: software.exposes_api, is: true}, {field: data.used, is: true}, {field: ai.used, is: true}, {field: software.async_messaging, is: true}]}]}
+    evidence:
+      paths: ['docs/adr/**', 'docs/decisions/**', '**/adr-*.md']
+      patterns: ['## Decisions', '\| Date \| Decision \|', 'Architecture Decision Record']
+    sources:
+      - {title: "ADR GitHub organization", url: "https://adr.github.io/"}
+    added: 2026-12-13
+
+  - id: software.c4-diagrams
+    ring: adopt
+    title: {es: Diagramas C4 como código, en: C4 diagrams as code}
+    summary:
+      es: "Describir el sistema en niveles (contexto, contenedores, componentes) con diagramas versionados en el repo, por ejemplo con Mermaid."
+      en: "Describe the system in levels (context, containers, components) with diagrams versioned in the repo, e.g. with Mermaid."
+    when_not:
+      es: "Librerías pequeñas sin dependencias externas: un README basta."
+      en: "Small libraries without external dependencies: a README is enough."
+    applies_if: {all: [{field: project.stage, in: [mvp, production]}, {any: [{field: software.exposes_api, is: true}, {field: data.used, is: true}, {field: ai.used, is: true}, {field: software.async_messaging, is: true}]}]}
+    evidence:
+      paths: ['docs/architecture/*.md']
+      patterns: ['```mermaid', 'C4Context', 'C4Container']
+    sources:
+      - {title: "The C4 model", url: "https://c4model.com/"}
+    added: 2026-12-13
+
+  - id: software.modular-monolith
+    ring: adopt
+    title: {es: Monolito modular antes que microservicios, en: Modular monolith before microservices}
+    summary:
+      es: "Un solo despliegue con módulos de fronteras claras. Da casi todas las ventajas de separar sin el coste operativo de una red de servicios."
+      en: "One deployable with clearly bounded modules. Most benefits of separation without the operational cost of a service network."
+    when_not:
+      es: "Equipos grandes e independientes o partes con necesidades de escalado muy distintas."
+      en: "Large independent teams or parts with very different scaling needs."
+    applies_if: {field: software.style, is: microservices}
+    evidence:
+      patterns: ['modular[- ]monolith']
+    sources:
+      - {title: "Martin Fowler · MonolithFirst", url: "https://martinfowler.com/bliki/MonolithFirst.html"}
+    added: 2026-12-13
+
+  - id: software.microservices-premium
+    ring: hold
+    title: {es: Microservicios sin necesidad clara, en: Microservices without a clear need}
+    summary:
+      es: "Partir en microservicios un sistema pequeño o con un solo equipo multiplica despliegues, red, observabilidad y fallos parciales sin beneficio."
+      en: "Splitting a small, single-team system into microservices multiplies deployments, networking, observability and partial failures for no benefit."
+    when_not:
+      es: "Si ya hay varios equipos y dominios con ciclos de vida distintos, puede estar justificado."
+      en: "With several teams and domains with different lifecycles it may be justified."
+    applies_if: {field: software.style, is: microservices}
+    evidence:
+      paths: ['**/docker-compose*.yml', '**/services/*/Dockerfile']
+    sources:
+      - {title: "Martin Fowler · MicroservicePremium", url: "https://martinfowler.com/bliki/MicroservicePremium.html"}
+    added: 2026-12-13
+
+  - id: software.api-contract-first
+    ring: adopt
+    title: {es: Contrato de API primero (OpenAPI), en: API contract first (OpenAPI)}
+    summary:
+      es: "La API se describe en OpenAPI y de ahí salen documentación, validación y clientes. Los cambios incompatibles se ven en el diff."
+      en: "The API is described in OpenAPI and docs, validation and clients come from it. Breaking changes show up in the diff."
+    when_not:
+      es: "APIs internas de un solo consumidor que cambian a diario en una PoC."
+      en: "Single-consumer internal APIs changing daily in a PoC."
+    applies_if: {field: software.exposes_api, is: true}
+    evidence:
+      paths: ['**/openapi*.y*ml', '**/openapi*.json', '**/swagger*.y*ml']
+      patterns: ['FastAPI\(', 'openapi:\s*3']
+    sources:
+      - {title: "OpenAPI Initiative", url: "https://www.openapis.org/"}
+    added: 2026-12-13
+
+  - id: software.transactional-outbox
+    ring: trial
+    title: {es: Patrón outbox transaccional, en: Transactional outbox}
+    summary:
+      es: "Guardar el evento en la misma transacción que el cambio de datos y publicarlo después. Evita perder o duplicar mensajes cuando falla el broker."
+      en: "Store the event in the same transaction as the data change and publish it later. Avoids lost or phantom messages when the broker fails."
+    when_not:
+      es: "Si no hay base de datos transaccional o los eventos pueden perderse sin daño."
+      en: "Without a transactional database, or when losing events is harmless."
+    applies_if: {field: software.async_messaging, is: true}
+    evidence:
+      patterns: ['\boutbox\b']
+    sources:
+      - {title: "microservices.io · Transactional outbox", url: "https://microservices.io/patterns/data/transactional-outbox.html"}
+    added: 2026-12-13
+
+  - id: software.strangler-fig
+    ring: adopt
+    title: {es: Estrangulador (strangler fig) para migraciones, en: Strangler fig for migrations}
+    summary:
+      es: "Sustituir un sistema poco a poco, desviando funcionalidades al nuevo mientras el viejo sigue funcionando, en lugar de reescribir de golpe."
+      en: "Replace a system gradually, routing features to the new one while the old keeps running, instead of a big-bang rewrite."
+    when_not:
+      es: "Sistemas muy pequeños donde reescribir es más barato que convivir."
+      en: "Very small systems where a rewrite is cheaper than coexisting."
+    applies_if: {all: [{field: project.stage, is: production}, {field: software.style, in: [modular-monolith, microservices]}]}
+    evidence:
+      patterns: ['strangler']
+    sources:
+      - {title: "Martin Fowler · StranglerFigApplication", url: "https://martinfowler.com/bliki/StranglerFigApplication.html"}
+    added: 2026-12-13

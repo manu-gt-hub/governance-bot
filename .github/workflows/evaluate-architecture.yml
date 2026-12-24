@@ -1,0 +1,50 @@
+name: Architecture evaluation (reusable)
+
+# Called by every project's .github/workflows/governance.yml:
+#   uses: manu-gt-hub/governance-bot/.github/workflows/evaluate-architecture.yml@v1
+#   with: { profile: architecture.yml }
+# The caller grants contents: read, pull-requests: write, issues: write.
+# Contract (do not break without a v2): input `profile`; report as PR comment on
+# pull_request, as one updated "Architecture radar" issue otherwise, and as an artifact.
+#
+# Report language, first set wins: input `language`, the calling repository's variable
+# DEFAULT_LANGUAGE (vars here are the caller's), English.
+
+on:
+  workflow_call:
+    inputs:
+      profile:
+        description: Path of architecture.yml in the calling repository
+        type: string
+        default: architecture.yml
+      language:
+        description: "Report language: english or spanish (default: DEFAULT_LANGUAGE, else english)"
+        type: string
+        default: ""
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: evaluate
+        uses: manu-gt-hub/governance-bot/.github/actions/architecture@v1
+        with:
+          profile: ${{ inputs.profile }}
+          language: ${{ inputs.language || vars.DEFAULT_LANGUAGE || 'english' }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: architecture-report
+          path: architecture-report/
+          if-no-files-found: warn
+
+      - name: Fail when the profile is not valid
+        if: steps.evaluate.outputs.valid != 'true'
+        env:
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          echo "::error file=$PROFILE::the architecture profile is not valid: see the report"
+          exit 1

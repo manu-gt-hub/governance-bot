@@ -1,0 +1,121 @@
+# Area "security": supply chain, secrets and exposure. Item format: see software.yml.
+
+area: security
+title: {es: Seguridad, en: Security}
+
+items:
+  - id: security.secret-scanning
+    ring: adopt
+    title: {es: Detección de secretos en el repositorio, en: Secret scanning in the repository}
+    summary:
+      es: "Un escáner (gitleaks o el de GitHub) revisa cada commit y PR en busca de claves y tokens antes de que lleguen al historial."
+      en: "A scanner (gitleaks or GitHub's) checks every commit and PR for keys and tokens before they reach history."
+    when_not:
+      es: "Siempre aplica."
+      en: "Always applies."
+    applies_if: {field: project.stage, in: [poc, mvp, production]}
+    evidence:
+      paths: ['.gitleaks.toml', '.githooks/pre-commit']
+      patterns: ['gitleaks', 'secret[-_ ]scan']
+    sources:
+      - {title: "gitleaks", url: "https://github.com/gitleaks/gitleaks"}
+    added: 2026-12-13
+
+  - id: security.dependency-scanning
+    ring: adopt
+    title: {es: Escaneo de dependencias e imágenes, en: Dependency and image scanning}
+    summary:
+      es: "Dependabot o Trivy avisan de vulnerabilidades conocidas en librerías e imágenes y proponen actualizaciones."
+      en: "Dependabot or Trivy flag known vulnerabilities in libraries and images and propose updates."
+    when_not:
+      es: "Siempre aplica si hay dependencias de terceros."
+      en: "Always applies when there are third-party dependencies."
+    applies_if: {field: project.stage, in: [mvp, production]}
+    evidence:
+      paths: ['.github/dependabot.yml', '.github/dependabot.yaml', 'renovate.json']
+      patterns: ['aquasecurity/trivy-action', 'trivy (fs|image|config)', 'npm audit', 'pip-audit', 'osv-scanner']
+    sources:
+      - {title: "GitHub · Dependabot", url: "https://docs.github.com/en/code-security/dependabot"}
+      - {title: "Trivy", url: "https://trivy.dev/"}
+    added: 2026-12-13
+
+  - id: security.sast
+    ring: trial
+    title: {es: Análisis estático de seguridad (SAST), en: Static application security testing (SAST)}
+    summary:
+      es: "Reglas que buscan patrones inseguros en el código (inyecciones, deserialización, criptografía débil) en cada PR."
+      en: "Rules that look for insecure patterns in code (injections, deserialisation, weak crypto) on every PR."
+    when_not:
+      es: "Repos solo de documentación."
+      en: "Documentation-only repos."
+    applies_if: {all: [{field: project.stage, in: [mvp, production]}, {any: [{field: software.exposes_api, is: true}, {field: security.handles_secrets, is: true}, {not: {field: security.authentication, is: none}}]}]}
+    evidence:
+      patterns: ['semgrep', 'github/codeql-action', '\bbandit\b']
+    sources:
+      - {title: "Semgrep", url: "https://semgrep.dev/"}
+    added: 2026-12-13
+
+  - id: security.asvs
+    ring: adopt
+    title: {es: Verificación contra OWASP ASVS, en: Verification against OWASP ASVS}
+    summary:
+      es: "Usar el estándar ASVS como lista de requisitos de seguridad (autenticación, sesiones, validación, registros) para lo que se expone a internet."
+      en: "Use the ASVS standard as the security requirements list (authentication, sessions, validation, logging) for anything exposed to the internet."
+    when_not:
+      es: "Herramientas que solo corren en local sin red."
+      en: "Tools that only run locally without network."
+    applies_if: {all: [{field: security.internet_facing, is: true}, {field: project.stage, in: [mvp, production]}, {any: [{field: software.exposes_api, is: true}, {not: {field: security.authentication, is: none}}]}]}
+    evidence:
+      patterns: ['\bASVS\b']
+    sources:
+      - {title: "OWASP ASVS", url: "https://owasp.org/www-project-application-security-verification-standard/"}
+    added: 2026-12-13
+
+  - id: security.k8s-hardening
+    ring: adopt
+    title: {es: Endurecimiento de Kubernetes, en: Kubernetes hardening}
+    summary:
+      es: "NetworkPolicies que niegan por defecto, RBAC mínimo por servicio, Secrets fuera del repo y revisión del clúster con kube-bench."
+      en: "Default-deny NetworkPolicies, least-privilege RBAC per service, Secrets outside the repo and cluster review with kube-bench."
+    when_not:
+      es: "Si no se despliega en Kubernetes."
+      en: "When not deploying to Kubernetes."
+    applies_if: {field: deployment.targets, contains: kubernetes}
+    evidence:
+      patterns: ['kind:\s*NetworkPolicy', 'kube-bench', 'kind:\s*Role\b']
+    sources:
+      - {title: "Kubernetes · Network policies", url: "https://kubernetes.io/docs/concepts/services-networking/network-policies/"}
+      - {title: "kube-bench", url: "https://github.com/aquasecurity/kube-bench"}
+    added: 2026-12-13
+
+  - id: security.sbom
+    ring: trial
+    title: {es: Lista de componentes (SBOM), en: Software bill of materials (SBOM)}
+    summary:
+      es: "Generar en cada versión la lista de componentes y versiones (CycloneDX o SPDX). Permite saber en minutos si te afecta una vulnerabilidad nueva."
+      en: "Generate on every release the list of components and versions (CycloneDX or SPDX). Lets you know in minutes whether a new vulnerability affects you."
+    when_not:
+      es: "Pruebas de concepto sin entrega a terceros."
+      en: "Proofs of concept not delivered to anyone."
+    applies_if: {all: [{field: project.stage, is: production}, {any: [{field: deployment.containers, is: true}, {field: software.exposes_api, is: true}]}]}
+    evidence:
+      patterns: ['cyclonedx', '\bspdx\b', '\bsyft\b', 'sbom']
+    sources:
+      - {title: "CycloneDX", url: "https://cyclonedx.org/"}
+    added: 2026-12-13
+
+  - id: security.supply-chain-provenance
+    ring: assess
+    title: {es: Procedencia de los artefactos (SLSA), en: Build provenance (SLSA)}
+    summary:
+      es: "Firmar y atestiguar cómo se construyó cada artefacto, para que nadie pueda colar una imagen o paquete alterado."
+      en: "Sign and attest how each artifact was built, so nobody can slip in a tampered image or package."
+    when_not:
+      es: "Proyectos que no publican artefactos para terceros."
+      en: "Projects that do not publish artifacts for others."
+    applies_if: {all: [{field: project.stage, is: production}, {field: deployment.containers, is: true}]}
+    evidence:
+      patterns: ['cosign', 'slsa-framework', 'attest-build-provenance']
+    sources:
+      - {title: "SLSA", url: "https://slsa.dev/"}
+    added: 2026-12-13

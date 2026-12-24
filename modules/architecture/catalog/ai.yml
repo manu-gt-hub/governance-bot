@@ -1,0 +1,119 @@
+# Area "ai": LLM applications, RAG and agents. Item format: see software.yml.
+
+area: ai
+title: {es: Arquitectura de IA, en: AI architecture}
+applies_if: {field: ai.used, is: true}
+
+items:
+  - id: ai.workflows-before-agents
+    ring: adopt
+    title: {es: Flujos deterministas antes que agentes autónomos, en: Workflows before autonomous agents}
+    summary:
+      es: "Empezar con llamadas encadenadas y rutas fijas; dar autonomía al modelo solo donde el camino no se puede prever. Más barato, predecible y fácil de depurar."
+      en: "Start with chained calls and fixed routes; give the model autonomy only where the path cannot be predicted. Cheaper, predictable, easier to debug."
+    when_not:
+      es: "Tareas abiertas de muchos pasos donde la secuencia depende de lo que se encuentra."
+      en: "Open-ended multi-step tasks whose sequence depends on what is found."
+    applies_if: {field: ai.kinds, contains: agents}
+    evidence:
+      patterns: ['workflow', 'router', 'orchestrator']
+    sources:
+      - {title: "Anthropic · Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents"}
+    added: 2026-12-13
+
+  - id: ai.llm-evals
+    ring: adopt
+    title: {es: Evaluaciones propias (evals) del sistema con LLM, en: Own evaluations (evals) of the LLM system}
+    summary:
+      es: "Un conjunto de casos con la respuesta esperada que se ejecuta en cada cambio de prompt, modelo o recuperación. Sin evals, cada cambio es a ciegas."
+      en: "A set of cases with expected outcomes run on every prompt, model or retrieval change. Without evals every change is blind."
+    when_not:
+      es: "Prototipos de un día. En cuanto alguien depende del resultado, hacen falta."
+      en: "One-day prototypes. As soon as anyone relies on the output, they are needed."
+    applies_if: {field: ai.kinds, not_empty: true}
+    evidence:
+      paths: ['**/evals/**', '**/*eval*.py', '**/promptfooconfig*.y*ml']
+      patterns: ['promptfoo', 'deepeval', '\bragas\b', 'mlflow\.evaluate', 'inspect_ai']
+    sources:
+      - {title: "Hamel Husain · Your AI product needs evals", url: "https://hamel.dev/blog/posts/evals/"}
+    added: 2026-12-13
+
+  - id: ai.contextual-hybrid-retrieval
+    ring: trial
+    title: {es: Recuperación híbrida y contextual en RAG, en: Hybrid and contextual retrieval for RAG}
+    summary:
+      es: "Combinar búsqueda léxica (BM25) y vectorial, añadir contexto a cada fragmento antes de indexarlo y reordenar (rerank). Reduce mucho los fallos de recuperación."
+      en: "Combine lexical (BM25) and vector search, add context to each chunk before indexing and rerank. Greatly reduces retrieval failures."
+    when_not:
+      es: "Bases de conocimiento tan pequeñas que caben enteras en el contexto del modelo."
+      en: "Knowledge bases small enough to fit entirely in the model context."
+    applies_if: {field: ai.kinds, contains: rag}
+    evidence:
+      patterns: ['bm25', 'rank_bm25', 'hybrid', 'rerank', 'cross-encoder']
+    sources:
+      - {title: "Anthropic · Contextual retrieval", url: "https://www.anthropic.com/news/contextual-retrieval"}
+    added: 2026-12-13
+
+  - id: ai.mcp-tools
+    ring: trial
+    title: {es: Herramientas expuestas por MCP, en: Tools exposed through MCP}
+    summary:
+      es: "Exponer datos y acciones como servidor Model Context Protocol: cualquier cliente compatible (asistentes, IDEs, agentes) los usa sin integraciones a medida."
+      en: "Expose data and actions as a Model Context Protocol server: any compatible client (assistants, IDEs, agents) uses them without custom integrations."
+    when_not:
+      es: "Una sola integración interna donde una función local es suficiente."
+      en: "A single internal integration where a local function is enough."
+    applies_if: {field: ai.kinds, contains: agents}
+    evidence:
+      patterns: ['\bmcp\b', 'FastMCP', 'modelcontextprotocol']
+    sources:
+      - {title: "Model Context Protocol", url: "https://modelcontextprotocol.io/"}
+    added: 2026-12-13
+
+  - id: ai.prompt-injection-defense
+    ring: adopt
+    title: {es: Defensa ante inyección de prompts, en: Prompt injection defenses}
+    summary:
+      es: "Tratar todo contenido externo (documentos, webs, resultados de herramientas) como datos, no como instrucciones: privilegios mínimos en herramientas, confirmación humana en acciones y pruebas con contenido malicioso."
+      en: "Treat all external content (documents, web pages, tool results) as data, not instructions: least privilege on tools, human confirmation on actions and tests with malicious content."
+    when_not:
+      es: "No hay caso en que no aplique si el modelo lee contenido de terceros."
+      en: "Always applies when the model reads third-party content."
+    applies_if: {field: ai.kinds, in_any: [rag, agents]}
+    evidence:
+      patterns: ['prompt[_ -]?injection', 'guardrail', 'llm[_-]guard', 'nemo[_-]?guardrails']
+    sources:
+      - {title: "OWASP Top 10 for LLM Applications", url: "https://genai.owasp.org/llm-top-10/"}
+    added: 2026-12-13
+
+  - id: ai.genai-observability
+    ring: trial
+    title: {es: Trazas de las llamadas al modelo, en: Tracing of model calls}
+    summary:
+      es: "Registrar cada llamada (prompt, modelo, tokens, latencia, coste, herramientas usadas) con trazas estándar. Sin esto no se puede depurar ni controlar el coste."
+      en: "Record each call (prompt, model, tokens, latency, cost, tools used) with standard traces. Without it you cannot debug or control cost."
+    when_not:
+      es: "Scripts locales de uso personal."
+      en: "Local scripts for personal use."
+    applies_if: {field: project.stage, in: [mvp, production]}
+    evidence:
+      patterns: ['opentelemetry', 'langfuse', 'langsmith', 'mlflow\.tracing', 'gen_ai\.']
+    sources:
+      - {title: "OpenTelemetry · GenAI semantic conventions", url: "https://opentelemetry.io/docs/specs/semconv/gen-ai/"}
+    added: 2026-12-13
+
+  - id: ai.fine-tuning-first
+    ring: hold
+    title: {es: Hacer fine-tuning antes de probar prompts y RAG, en: Fine-tuning before trying prompting and RAG}
+    summary:
+      es: "El ajuste fino es caro, lento de iterar y no aporta conocimiento nuevo de forma fiable. Primero prompts, ejemplos y recuperación; afinar solo para formato o estilo cuando lo demás no baste."
+      en: "Fine-tuning is costly, slow to iterate and does not reliably add knowledge. Prompting, examples and retrieval first; fine-tune only for format or style when the rest falls short."
+    when_not:
+      es: "Modelos pequeños para una tarea estrecha y estable con muchos ejemplos etiquetados."
+      en: "Small models for a narrow, stable task with many labelled examples."
+    applies_if: {field: ai.kinds, contains: llm}
+    evidence:
+      patterns: ['fine[_-]?tun', 'peft', '\blora\b', 'SFTTrainer']
+    sources:
+      - {title: "OpenAI · Optimizing LLM accuracy", url: "https://platform.openai.com/docs/guides/optimizing-llm-accuracy"}
+    added: 2026-12-13

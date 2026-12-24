@@ -1,0 +1,39 @@
+# Laws in the corpus and the articles kept from each one.
+# `python -m compliance fetch-corpus` downloads them from the official source and rewrites
+# corpus/<jurisdiction>/<id>.md. Every corpus change is reviewed by a human in a PR.
+#
+#   source: boe     BOE open data API, consolidated legislation (Spanish laws)
+#   source: eurlex  EU Publications Office (Cellar), consolidated text in Spanish
+
+laws:
+  - id: gdpr
+    title: "Reglamento (UE) 2016/679 (Reglamento general de protección de datos, RGPD)"
+    jurisdiction: EU
+    source: eurlex
+    celex: 32016R0679
+    official_url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+    in_force_dates:
+      entry_into_force: 2016-05-24
+      applies_from: 2018-05-25
+    modules: [core]
+    articles: ["5", "6", "9", "13", "14", "25", "28", "30", "32", "33", "35", "37", "44", "45", "46"]
+
+  - id: lopdgdd
+    title: "Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD)"
+    jurisdiction: ES
+    source: boe
+    boe_id: BOE-A-2018-16673
+    official_url: https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673
+    eli: https://www.boe.es/eli/es/lo/2018/12/05/3
+    modules: [core]
+    articles: ["11", "28", "29", "30", "31", "34"]
+
+  - id: lssi
+    title: "Ley 34/2002, de 11 de julio, de servicios de la sociedad de la información y de comercio electrónico (LSSI)"
+    jurisdiction: ES
+    source: boe
+    boe_id: BOE-A-2002-13758
+    official_url: https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758
+    eli: https://www.boe.es/eli/es/l/2002/07/11/34
+    modules: [core]
+    articles: ["10", "21", "22"]

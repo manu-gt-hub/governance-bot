@@ -1,0 +1,105 @@
+# Area "models": choosing and comparing models for a purpose. Item format: see software.yml.
+# The catalog does not rank vendors: model rankings change monthly. It records HOW to choose.
+
+area: models
+title: {es: Elección y comparación de modelos, en: Choosing and comparing models}
+applies_if: {field: ai.used, is: true}
+
+items:
+  - id: models.own-benchmark
+    ring: adopt
+    title: {es: Elegir modelo con tu propio conjunto de pruebas, en: Choose models with your own test set}
+    summary:
+      es: "Los rankings públicos orientan, pero la decisión se toma ejecutando tus casos reales en 2-3 candidatos y comparando calidad, latencia y coste por petición."
+      en: "Public rankings guide, but the decision comes from running your real cases on 2-3 candidates and comparing quality, latency and cost per request."
+    when_not:
+      es: "Nunca sobra; para una PoC basta con 20-30 casos."
+      en: "Never superfluous; 20-30 cases are enough for a PoC."
+    applies_if: {field: ai.kinds, not_empty: true}
+    evidence:
+      paths: ['**/evals/**', '**/benchmarks/**']
+      patterns: ['model_comparison', 'compare_models', 'promptfoo']
+    sources:
+      - {title: "LMArena (public preference leaderboard)", url: "https://lmarena.ai/"}
+      - {title: "Artificial Analysis (quality, speed and price)", url: "https://artificialanalysis.ai/"}
+    added: 2026-12-13
+
+  - id: models.embeddings-by-task
+    ring: trial
+    title: {es: Elegir embeddings por tarea e idioma, en: Choose embeddings by task and language}
+    summary:
+      es: "Comparar modelos de embeddings en tareas de recuperación y en el idioma de tus documentos (p. ej. español), no por la media global."
+      en: "Compare embedding models on retrieval tasks and in your documents' language (e.g. Spanish), not on the global average."
+    when_not:
+      es: "Si no hay búsqueda semántica en el sistema."
+      en: "When the system has no semantic search."
+    applies_if: {field: ai.kinds, in_any: [rag, embeddings]}
+    evidence:
+      patterns: ['mteb']
+    sources:
+      - {title: "MTEB leaderboard", url: "https://huggingface.co/spaces/mteb/leaderboard"}
+    added: 2026-12-13
+
+  - id: models.small-for-narrow-tasks
+    ring: trial
+    title: {es: Modelos pequeños para tareas acotadas, en: Small models for narrow tasks}
+    summary:
+      es: "Clasificar, extraer campos o enrutar rara vez necesita el modelo más grande: uno pequeño o barato con buenos ejemplos suele igualarlo con menos coste y latencia."
+      en: "Classifying, extracting fields or routing rarely needs the largest model: a small or cheap one with good examples often matches it at lower cost and latency."
+    when_not:
+      es: "Razonamiento complejo, código o textos largos con matices."
+      en: "Complex reasoning, code or long nuanced texts."
+    applies_if: {field: ai.purposes, in_any: [classification, extraction]}
+    evidence:
+      patterns: ['haiku', 'mini\b', 'small', 'flash']
+    sources:
+      - {title: "Artificial Analysis (quality, speed and price)", url: "https://artificialanalysis.ai/"}
+    added: 2026-12-13
+
+  - id: models.cascade-routing
+    ring: assess
+    title: {es: Enrutado en cascada entre modelos, en: Cascade routing between models}
+    summary:
+      es: "Responder primero con un modelo barato y escalar al caro solo si la respuesta no supera un umbral de confianza o validación."
+      en: "Answer first with a cheap model and escalate to an expensive one only when the answer fails a confidence or validation threshold."
+    when_not:
+      es: "Volumen bajo, donde el ahorro no compensa la complejidad."
+      en: "Low volume, where savings do not pay for the complexity."
+    applies_if: {field: project.stage, is: production}
+    evidence:
+      patterns: ['cascade', 'model_router', 'fallback_model']
+    sources:
+      - {title: "FrugalGPT (Chen, Zaharia, Zou, 2023)", url: "https://arxiv.org/abs/2305.05176"}
+    added: 2026-12-13
+
+  - id: models.local-open-weights
+    ring: assess
+    title: {es: Modelos de pesos abiertos en local, en: Local open-weight models}
+    summary:
+      es: "Si los datos no pueden salir de tu infraestructura, servir un modelo abierto en local (Ollama, vLLM). Medir antes si su calidad basta para la tarea."
+      en: "If data cannot leave your infrastructure, serve an open model locally (Ollama, vLLM). Measure first whether its quality is enough."
+    when_not:
+      es: "Si los datos pueden ir a una API con garantías de no entrenamiento y región UE, suele ser más barato y mejor."
+      en: "If data may go to an API with no-training and EU-region guarantees, that is usually cheaper and better."
+    applies_if: {field: ai.data_must_stay_local, is: true}
+    evidence:
+      patterns: ['ollama', '\bvllm\b', 'llama\.cpp', 'llama_cpp']
+    sources:
+      - {title: "Ollama", url: "https://ollama.com/"}
+    added: 2026-12-13
+
+  - id: models.pinned-versions
+    ring: adopt
+    title: {es: Fijar versiones exactas de modelo, en: Pin exact model versions}
+    summary:
+      es: "Usar el identificador con fecha o versión del modelo, no un alias que cambia solo. Las actualizaciones se prueban con las evals antes de pasar a producción."
+      en: "Use the dated or versioned model identifier, not an alias that changes by itself. Upgrades go through the evals before production."
+    when_not:
+      es: "Prototipos donde da igual que cambie el comportamiento."
+      en: "Prototypes where behaviour changes do not matter."
+    applies_if: {field: project.stage, in: [mvp, production]}
+    evidence:
+      patterns: ['claude-[a-z0-9-]+-\d{8}', 'gpt-[0-9a-z.-]+-\d{4}-\d{2}-\d{2}']
+    sources:
+      - {title: "Anthropic · Models overview", url: "https://docs.claude.com/en/docs/about-claude/models/overview"}
+    added: 2026-12-13

@@ -1,0 +1,105 @@
+# Area "data": storage, pipelines, quality and streaming. Item format: see software.yml.
+
+area: data
+title: {es: Arquitectura de datos, en: Data architecture}
+applies_if: {field: data.used, is: true}
+
+items:
+  - id: data.open-table-format
+    ring: adopt
+    title: {es: "Formatos de tabla abiertos (Delta Lake, Iceberg)", en: "Open table formats (Delta Lake, Iceberg)"}
+    summary:
+      es: "Tablas sobre ficheros con transacciones ACID, esquema y versiones (time travel). Separan almacenamiento y cómputo sin atarte a un motor."
+      en: "Tables over files with ACID transactions, schema and versions (time travel). Decouple storage and compute without engine lock-in."
+    when_not:
+      es: "Volúmenes pequeños: una base de datos relacional o un SQLite son más simples."
+      en: "Small volumes: a relational database or SQLite is simpler."
+    applies_if: {field: data.volume, in: [medium, large]}
+    evidence:
+      patterns: ['\bdelta\b.*\btable\b', 'format\("delta"\)', 'USING DELTA', '\biceberg\b']
+    sources:
+      - {title: "Delta Lake", url: "https://delta.io/"}
+      - {title: "Apache Iceberg", url: "https://iceberg.apache.org/"}
+    added: 2026-12-13
+
+  - id: data.medallion
+    ring: adopt
+    title: {es: "Capas medallion (bronze, silver, gold)", en: "Medallion layers (bronze, silver, gold)"}
+    summary:
+      es: "Datos en bruto, limpios y listos para negocio en capas separadas. Facilita reprocesar, auditar y saber dónde se rompe la calidad."
+      en: "Raw, cleaned and business-ready data in separate layers. Eases reprocessing, auditing and locating quality breaks."
+    when_not:
+      es: "Pipelines de un único paso o datos que ya llegan limpios."
+      en: "Single-step pipelines or data that already arrives clean."
+    applies_if: {field: data.processing, contains: batch}
+    evidence:
+      patterns: ['\bbronze\b', '\bsilver\b.*\bgold\b']
+    sources:
+      - {title: "Databricks · Medallion architecture", url: "https://www.databricks.com/glossary/medallion-architecture"}
+    added: 2026-12-13
+
+  - id: data.quality-checks
+    ring: adopt
+    title: {es: Comprobaciones de calidad de datos en el pipeline, en: Data quality checks in the pipeline}
+    summary:
+      es: "Reglas declarativas (nulos, rangos, unicidad, frescura) que se ejecutan en cada carga y paran o ponen en cuarentena los datos malos."
+      en: "Declarative rules (nulls, ranges, uniqueness, freshness) run on every load, stopping or quarantining bad data."
+    when_not:
+      es: "Exploraciones puntuales que no alimentan a nadie."
+      en: "One-off explorations nobody consumes."
+    applies_if: {field: data.processing, in_any: [batch, streaming]}
+    evidence:
+      patterns: ['great_expectations', '@dlt\.expect', 'expect_or_drop', 'soda', 'data_tests:', 'pandera']
+    sources:
+      - {title: "Great Expectations", url: "https://greatexpectations.io/"}
+      - {title: "dbt · Data tests", url: "https://docs.getdbt.com/docs/build/data-tests"}
+    added: 2026-12-13
+
+  - id: data.contracts
+    ring: trial
+    title: {es: Contratos de datos, en: Data contracts}
+    summary:
+      es: "Acuerdo versionado entre productor y consumidor: esquema, semántica, calidad y SLA. Los cambios incompatibles se detectan antes de romper a nadie."
+      en: "Versioned agreement between producer and consumer: schema, semantics, quality and SLA. Breaking changes are caught before they hurt."
+    when_not:
+      es: "Si productor y consumidor son el mismo pipeline y el mismo equipo."
+      en: "When producer and consumer are the same pipeline and team."
+    applies_if: {field: project.stage, in: [mvp, production]}
+    evidence:
+      paths: ['**/*datacontract*.y*ml', '**/contracts/**']
+      patterns: ['dataContractSpecification', 'apiVersion:\s*v3\.0\.\d+\s*\n\s*kind:\s*DataContract']
+    sources:
+      - {title: "Open Data Contract Standard (Bitol)", url: "https://bitol-io.github.io/open-data-contract-standard/"}
+    added: 2026-12-13
+
+  - id: data.schema-registry
+    ring: trial
+    title: {es: Registro de esquemas en streaming, en: Schema registry for streaming}
+    summary:
+      es: "Los mensajes de Kafka llevan un esquema registrado (Avro, Protobuf, JSON Schema) con reglas de compatibilidad, en vez de JSON libre."
+      en: "Kafka messages carry a registered schema (Avro, Protobuf, JSON Schema) with compatibility rules, instead of free-form JSON."
+    when_not:
+      es: "Prototipos con un solo productor y un solo consumidor."
+      en: "Prototypes with one producer and one consumer."
+    applies_if: {field: data.processing, contains: streaming}
+    evidence:
+      patterns: ['schema[._-]registry', 'SchemaRegistryClient', 'apicurio']
+    sources:
+      - {title: "Confluent · Schema Registry", url: "https://docs.confluent.io/platform/current/schema-registry/index.html"}
+    added: 2026-12-13
+
+  - id: data.cdc
+    ring: assess
+    title: {es: Captura de cambios (CDC), en: Change data capture (CDC)}
+    summary:
+      es: "Leer los cambios del log de la base de datos de origen en lugar de hacer consultas completas periódicas. Menos carga y datos casi en tiempo real."
+      en: "Read changes from the source database log instead of periodic full queries. Less load and near real-time data."
+    when_not:
+      es: "Tablas pequeñas o cargas diarias donde una extracción completa basta."
+      en: "Small tables or daily loads where a full extract is enough."
+    applies_if: {field: data.volume, in: [medium, large]}
+    evidence:
+      patterns: ['debezium', 'change data feed', 'readChangeFeed', '\bCDC\b']
+    sources:
+      - {title: "Debezium", url: "https://debezium.io/"}
+    added: 2026-12-13
