@@ -13,6 +13,11 @@ Entry format:
 
 ---
 
+## 2026-12-24 — The legal watch publishes the news first
+**Done:** The download of the laws is now the last step of *Legal watch*. When the BOE did not answer, it stopped the run and the news of every source were lost with it. Both watchers are enabled here and disabled in the previous repository.
+**Verified:** from three GitHub machines at once, one reached www.boe.es and two timed out, also on its home page: it is the connection, not the request. *Architecture watch* ran well.
+**Next / open questions:** if the BOE fails often, try again from another machine automatically.
+
 ## 2026-12-24 — Nobody merges without the owner
 **Done:** `.github/CODEOWNERS` and the ruleset *Owner approval*, next to *Protect main*, which does not change.
 **Verified:** both rulesets are active on `main` and none covers `watch-state`, where the watchers push.

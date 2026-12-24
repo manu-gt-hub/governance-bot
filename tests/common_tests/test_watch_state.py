@@ -86,3 +86,10 @@ def test_an_unreachable_remote_never_looks_like_an_empty_state(clone):
     git(repo, "remote", "set-url", "origin", str(repo / "missing.git"))
     assert state(repo, "load", "compliance").returncode != 0
     assert path(repo, "compliance").exists()
+
+
+def test_a_failed_download_of_the_laws_does_not_hide_the_news():
+    text = (ROOT / ".github/workflows/watch-compliance.yml").read_text(encoding="utf-8")
+    steps = ["News in official sources", "Save the watch state", "Corpus texts"]
+    positions = [text.index(f"- name: {step}") for step in steps]
+    assert positions == sorted(positions)
