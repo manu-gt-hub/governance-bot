@@ -47,6 +47,9 @@
   "https://www.confluent.io/blog/confluent-strengthens-trust-for-singapores-markets-with-ospar-attestation/"
  ],
  "databricks": [
+  "https://www.databricks.com/blog/confidently-plan-your-migration-databricks-lakehouse-genie-migrate-assessment-now-generally",
+  "https://www.databricks.com/blog/how-global-trading-firm-runs-real-time-dashboards-100x-more-data",
+  "https://www.databricks.com/blog/deconstructing-lakebase",
   "https://www.databricks.com/blog/mind-gap-between-rocket-ships-and-reality",
   "https://www.databricks.com/blog/insights-powered-diagnostics",
   "https://www.databricks.com/blog/ai-insurance-underwriting-built-your-own-data",
@@ -69,6 +72,9 @@
   "https://www.databricks.com/blog/running-real-time-analytics-directly-postgres-storage"
  ],
  "github-security": [
+  "https://github.blog/coding-agents-automation-and-git-under-the-hood-top-blog-posts-of-2026",
+  "https://github.blog/niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-things-go-wrong",
+  "https://github.blog/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack",
   "https://github.blog/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream",
   "https://github.blog/highlights-from-git-2-98",
   "https://github.blog/these-are-the-copilot-skills-github-employees-use-every-day",
@@ -115,6 +121,7 @@
   "tag:blogger.com,1999:blog-15045980.post-1768091419714226330"
  ],
  "huggingface": [
+  "https://huggingface.co/blog/agentic-resource-discovery",
   "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
   "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
   "https://huggingface.co/blog/qwen4-harness-adapters",
@@ -1067,6 +1074,8 @@
   "https://huggingface.co/blog/how-to-train"
  ],
  "kubernetes": [
+  "https://kubernetes.io/blog/2026/12/31/kubernetes-v1-38-kubectl-drain-node-conditions/",
+  "https://kubernetes.io/blog/2026/12/29/kubernetes-v1-38-api-server-write-throughput/",
   "https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/",
   "https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/",
   "https://kubernetes.io/blog/2026/12/21/kubernetes-v1-38-kubectl-kuberc-stable/",
@@ -1173,6 +1182,7 @@
   "https://medium.com/p/421392cf5adf"
  ],
  "owasp-genai": [
+  "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-2026-ru/",
   "https://genai.owasp.org/resource/genai-data-security-best-practices-v2-0-part-4/",
   "https://genai.owasp.org/resource/genai-data-security-best-practices-v2-part-3/",
   "https://genai.owasp.org/resource/genai-data-security-best-practices-v2-part2/",
@@ -1181,6 +1191,21 @@
   "https://genai.owasp.org/2026/07/08/genai-and-agentic-ai-exploit-roundup-q2-2026/"
  ],
  "simon-willison": [
+  "https://simonwillison.net/2027/Jan/1/ben-collins/",
+  "https://simonwillison.net/2026/Dec/31/unkernel/",
+  "https://simonwillison.net/2026/Dec/31/grok-5-river-1/",
+  "https://simonwillison.net/2026/Dec/30/helen-toner/",
+  "https://simonwillison.net/2026/Dec/30/jarvis/",
+  "https://simonwillison.net/2026/Dec/30/amos-wenger/",
+  "https://simonwillison.net/2026/Dec/29/advent-calendar-retrospective/",
+  "https://simonwillison.net/2026/Dec/27/git-repos-static/",
+  "https://simonwillison.net/2026/Dec/27/endings-and-beginnings/",
+  "https://simonwillison.net/2026/Dec/27/hn-51072289/",
+  "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+  "https://simonwillison.net/2026/Dec/25/pelican-brass-band/",
+  "https://simonwillison.net/2026/Dec/25/building-datasette-plugins/",
+  "https://simonwillison.net/2026/Dec/25/datasette-sparklines/",
+  "https://simonwillison.net/2026/Dec/24/dbshare-town/",
   "https://simonwillison.net/2026/Dec/23/datasette-edit/",
   "https://simonwillison.net/2026/Dec/23/boris-cherny/",
   "https://simonwillison.net/2026/Dec/22/opentelemetry-traces/",
